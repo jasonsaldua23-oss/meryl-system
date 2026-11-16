@@ -5,6 +5,7 @@ import { Button } from "./ui/button";
 import { Copy, Printer, Check, Tag, Download } from "lucide-react";
 import { toast } from "sonner";
 import { formatSkuDisplay } from "../../lib/sku";
+import merylLogoBw from "../../assets/Meryl_Logo_BW.svg";
 
 export interface BarcodeLabelProduct {
   sku: string;
@@ -148,16 +149,26 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
     }
 
     const svgHtml = svgRef.current?.outerHTML ?? "";
+    const logoUrl = `${window.location.origin}/Meryl_Logo_BW.svg`;
     const copies = Math.max(1, Math.min(50, printCopies || 1));
     const labelsHtml = Array.from({ length: copies })
       .map(
         () => `
         <div class="shoebox-sticker">
-          <div class="top-band">
-            <span class="brand-store">MERYL SHOES</span>
-            <span class="dept-pill">${(product.gender || "UNISEX").toUpperCase()} • ${(product.category || "FOOTWEAR").toUpperCase()}</span>
+          <div class="top-row">
+            <div class="logo-cell">
+              <img src="${logoUrl}" alt="Meryl Shoes" class="bw-logo" />
+            </div>
+            <div class="model-cell">
+              <div class="model-name">${product.name}</div>
+              <div class="model-sub">${(product.brand || "MERYL").toUpperCase()} &bull; ${(product.color || "STANDARD").toUpperCase()}</div>
+            </div>
           </div>
-          <div class="middle-grid">
+          <div class="strip-row">
+            <div class="strip-left">${(product.gender || "UNISEX").toUpperCase()} &bull; ${(product.category || "FOOTWEAR").toUpperCase()}</div>
+            <div class="strip-right">SRP: <strong>${formattedPrice}</strong></div>
+          </div>
+          <div class="bottom-grid">
             <div class="size-column">
               <div class="eu-label">EU SIZE</div>
               <div class="eu-number">${sizeInfo.eu}</div>
@@ -167,19 +178,10 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
                 <div><span>CM</span><strong>${sizeInfo.cm}</strong></div>
               </div>
             </div>
-            <div class="details-column">
-              <div class="model-name">${product.name}</div>
-              <div class="meta-line">BRAND: <strong>${(product.brand || "MERYL").toUpperCase()}</strong></div>
-              <div class="meta-line">COLOR: <strong>${(product.color || "STANDARD").toUpperCase()}</strong></div>
-              <div class="meta-line">STYLE SKU: <strong>${displaySku}</strong></div>
-              <div class="price-box">
-                <span class="srp-tag">SRP</span>
-                <span class="srp-val">${formattedPrice}</span>
-              </div>
+            <div class="barcode-zone">
+              ${svgHtml}
+              <div class="barcode-foot">CODE 128 &bull; MERYL SHOES BACOLOD</div>
             </div>
-          </div>
-          <div class="barcode-zone">
-            ${svgHtml}
           </div>
         </div>
       `,
@@ -210,50 +212,95 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
               justify-content: flex-start;
             }
             .shoebox-sticker {
-              width: 82mm;
+              width: 86mm;
               border: 2px solid #000;
-              border-radius: 4px;
+              border-radius: 3px;
               background: #fff;
               color: #000;
               overflow: hidden;
               box-sizing: border-box;
               page-break-inside: avoid;
             }
-            .top-band {
-              background: #000;
-              color: #fff;
-              padding: 3px 8px;
+            .top-row {
+              display: flex;
+              align-items: stretch;
+              border-bottom: 1.5px solid #000;
+              background: #fff;
+            }
+            .logo-cell {
+              width: 28mm;
+              border-right: 1.5px solid #000;
+              padding: 4px 6px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: #fff;
+            }
+            .bw-logo {
+              max-height: 8mm;
+              max-width: 100%;
+              object-fit: contain;
+              filter: contrast(200%);
+            }
+            .model-cell {
+              flex: 1;
+              padding: 4px 7px;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              min-width: 0;
+            }
+            .model-name {
+              font-size: 9.5pt;
+              font-weight: 900;
+              text-transform: uppercase;
+              line-height: 1.1;
+              color: #000;
+            }
+            .model-sub {
+              font-size: 7pt;
+              font-weight: 700;
+              color: #000;
+              margin-top: 2px;
+            }
+            .strip-row {
               display: flex;
               justify-content: space-between;
               align-items: center;
-              font-size: 8pt;
-              font-weight: 800;
-              letter-spacing: 0.5px;
-            }
-            .middle-grid {
-              display: flex;
               border-bottom: 1.5px solid #000;
+              padding: 2.5px 7px;
+              font-size: 7pt;
+              font-weight: 700;
+              background: #fff;
+              color: #000;
+            }
+            .bottom-grid {
+              display: flex;
+              align-items: stretch;
+              background: #fff;
             }
             .size-column {
-              width: 26mm;
+              width: 28mm;
               border-right: 1.5px solid #000;
               display: flex;
               flex-direction: column;
               align-items: center;
               justify-content: center;
               padding: 4px;
-              background: #f7f7f7;
+              background: #fff;
             }
             .eu-label {
-              font-size: 7pt;
+              font-size: 6.5pt;
               font-weight: 800;
-              letter-spacing: 0.5px;
+              letter-spacing: 0.4px;
+              color: #000;
             }
             .eu-number {
-              font-size: 24pt;
+              font-size: 22pt;
               font-weight: 900;
               line-height: 1;
               margin: 2px 0 4px;
+              color: #000;
             }
             .sub-sizes {
               width: 100%;
@@ -263,53 +310,19 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
               padding-top: 2px;
               font-size: 6.5pt;
               text-align: center;
+              color: #000;
             }
             .sub-sizes span {
               display: block;
-              color: #444;
               font-size: 5.5pt;
-            }
-            .details-column {
-              flex: 1;
-              padding: 5px 8px;
-              display: flex;
-              flex-direction: column;
-              justify-content: space-between;
-            }
-            .model-name {
-              font-size: 10pt;
-              font-weight: 900;
-              text-transform: uppercase;
-              line-height: 1.15;
-              margin-bottom: 3px;
-            }
-            .meta-line {
-              font-size: 7.5pt;
-              color: #222;
-              line-height: 1.3;
-            }
-            .price-box {
-              margin-top: 4px;
-              padding-top: 3px;
-              border-top: 1px dashed #000;
-              display: flex;
-              justify-content: space-between;
-              align-items: baseline;
-            }
-            .srp-tag {
-              font-size: 7pt;
-              font-weight: 800;
-              background: #000;
-              color: #fff;
-              padding: 1px 4px;
-            }
-            .srp-val {
-              font-size: 11pt;
-              font-weight: 900;
+              font-weight: 700;
+              color: #000;
             }
             .barcode-zone {
-              padding: 4px 6px 2px;
+              flex: 1;
+              padding: 4px 6px 3px;
               display: flex;
+              flex-direction: column;
               justify-content: center;
               align-items: center;
               background: #fff;
@@ -317,7 +330,14 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
             .barcode-zone svg {
               max-width: 100%;
               height: auto;
-              max-height: 20mm;
+              max-height: 19mm;
+            }
+            .barcode-foot {
+              font-size: 5.5pt;
+              font-weight: 700;
+              letter-spacing: 0.5px;
+              color: #000;
+              margin-top: 1px;
             }
           </style>
         </head>
@@ -386,116 +406,92 @@ export function BarcodeLabelModal({ product, isOpen, onClose }: BarcodeLabelModa
           </DialogDescription>
         </DialogHeader>
 
-        {/* Authentic Retail Shoebox Sticker Preview (inline styles bypass dark-theme .bg-white override) */}
+        {/* Authentic Pure B&W Retail Shoebox Sticker Preview */}
         <div className="my-2 flex justify-center">
           <div
-            style={{ backgroundColor: "#ffffff", color: "#000000", borderColor: "#111111" }}
-            className="w-full max-w-[360px] rounded-lg border-2 shadow-xl overflow-hidden select-none"
+            style={{ backgroundColor: "#ffffff", color: "#000000", borderColor: "#000000" }}
+            className="w-full max-w-[380px] rounded border-2 shadow-xl overflow-hidden select-none"
           >
-            {/* Top Black Brand Header Band */}
-            <div
-              style={{ backgroundColor: "#111111", color: "#ffffff" }}
-              className="px-3 py-1.5 flex items-center justify-between"
-            >
-              <span className="font-black tracking-wider text-xs" style={{ color: "#facc15" }}>
-                MERYL SHOES
-              </span>
-              <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#e4e4e7" }}>
-                {product.gender || "Unisex"} • {product.category || "Footwear"}
-              </span>
+            {/* Top Row: B&W Meryl Shoes Logo Cell + Model / Brand / Color Cell */}
+            <div className="flex items-stretch" style={{ borderBottom: "1.5px solid #000000", backgroundColor: "#ffffff" }}>
+              <div
+                style={{ borderRight: "1.5px solid #000000", backgroundColor: "#ffffff" }}
+                className="w-[108px] shrink-0 px-2.5 py-2 flex items-center justify-center"
+              >
+                <img
+                  src={merylLogoBw}
+                  alt="Meryl Shoes"
+                  className="h-7 w-auto object-contain"
+                  style={{ filter: "contrast(200%)" }}
+                />
+              </div>
+              <div className="flex-1 px-2.5 py-1.5 flex flex-col justify-center min-w-0" style={{ color: "#000000" }}>
+                <div
+                  className="font-black text-sm uppercase leading-tight truncate"
+                  style={{ color: "#000000" }}
+                  title={product.name}
+                >
+                  {product.name}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wide truncate mt-0.5" style={{ color: "#000000" }}>
+                  {product.brand || "MERYL"} &bull; {product.color || "STANDARD"}
+                </div>
+              </div>
             </div>
 
-            {/* Middle Split: Left Big Size Box + Right Style & SRP Info */}
-            <div className="flex" style={{ borderBottom: "2px solid #111111" }}>
-              {/* Left Column: Authentic Shoebox EU/US/UK/CM Size Block */}
+            {/* Department & Retail SRP Strip */}
+            <div
+              className="flex items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase"
+              style={{ borderBottom: "1.5px solid #000000", backgroundColor: "#ffffff", color: "#000000" }}
+            >
+              <span className="truncate tracking-wide">
+                {product.gender || "UNISEX"} &bull; {product.category || "FOOTWEAR"}
+              </span>
+              <span className="shrink-0 font-black">SRP: {formattedPrice}</span>
+            </div>
+
+            {/* Bottom Split: Left Size Grid + Right Code 128 Barcode */}
+            <div className="flex items-stretch" style={{ backgroundColor: "#ffffff" }}>
               <div
-                style={{ backgroundColor: "#f4f4f5", borderRight: "2px solid #111111", color: "#000000" }}
+                style={{ borderRight: "1.5px solid #000000", backgroundColor: "#ffffff", color: "#000000" }}
                 className="w-[108px] shrink-0 p-2 flex flex-col items-center justify-between text-center"
               >
-                <span className="text-[10px] font-extrabold tracking-wider uppercase" style={{ color: "#3f3f46" }}>
+                <span className="text-[9px] font-extrabold tracking-wider uppercase" style={{ color: "#000000" }}>
                   EU SIZE
                 </span>
                 <span className="text-4xl font-black leading-none my-1" style={{ color: "#000000" }}>
                   {sizeInfo.eu}
                 </span>
                 <div
-                  style={{ borderTop: "1.5px solid #111111" }}
+                  style={{ borderTop: "1.5px solid #000000" }}
                   className="w-full pt-1 grid grid-cols-3 gap-0.5 text-[10px]"
                 >
                   <div>
-                    <span className="block text-[8px] font-bold" style={{ color: "#52525b" }}>US</span>
+                    <span className="block text-[8px] font-bold" style={{ color: "#000000" }}>US</span>
                     <strong className="font-black" style={{ color: "#000000" }}>{sizeInfo.us}</strong>
                   </div>
-                  <div style={{ borderLeft: "1px solid #d4d4d8", borderRight: "1px solid #d4d4d8" }}>
-                    <span className="block text-[8px] font-bold" style={{ color: "#52525b" }}>UK</span>
+                  <div style={{ borderLeft: "1px solid #000000", borderRight: "1px solid #000000" }}>
+                    <span className="block text-[8px] font-bold" style={{ color: "#000000" }}>UK</span>
                     <strong className="font-black" style={{ color: "#000000" }}>{sizeInfo.uk}</strong>
                   </div>
                   <div>
-                    <span className="block text-[8px] font-bold" style={{ color: "#52525b" }}>CM</span>
+                    <span className="block text-[8px] font-bold" style={{ color: "#000000" }}>CM</span>
                     <strong className="font-black" style={{ color: "#000000" }}>{sizeInfo.cm}</strong>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Shoe Model, Brand, Colorway & Retail Price */}
               <div
                 style={{ backgroundColor: "#ffffff", color: "#000000" }}
-                className="flex-1 p-2.5 flex flex-col justify-between min-w-0"
+                className="flex-1 px-2 py-1.5 flex flex-col items-center justify-center min-w-0"
               >
-                <div>
-                  <div
-                    className="font-black text-sm uppercase leading-tight truncate"
-                    style={{ color: "#000000" }}
-                    title={product.name}
-                  >
-                    {product.name}
-                  </div>
-                  <div className="mt-1 space-y-0.5 text-[11px]" style={{ color: "#27272a" }}>
-                    <div className="truncate">
-                      <span className="font-semibold" style={{ color: "#52525b" }}>BRAND: </span>
-                      <span className="font-bold uppercase" style={{ color: "#000000" }}>{product.brand || "Meryl"}</span>
-                    </div>
-                    <div className="truncate">
-                      <span className="font-semibold" style={{ color: "#52525b" }}>COLOR: </span>
-                      <span className="font-bold uppercase" style={{ color: "#000000" }}>{product.color || "Standard"}</span>
-                    </div>
-                    <div className="truncate">
-                      <span className="font-semibold" style={{ color: "#52525b" }}>SKU: </span>
-                      <span className="font-mono font-bold" style={{ color: "#000000" }}>{displaySku}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Perforated Retail Price Tag Strip */}
+                <svg ref={setSvgNode} className="w-full max-w-[235px] h-auto" />
                 <div
-                  style={{ borderTop: "1.5px dashed #71717a" }}
-                  className="mt-2 pt-1.5 flex items-center justify-between"
+                  className="w-full text-center text-[8px] font-bold uppercase tracking-widest mt-0.5"
+                  style={{ color: "#000000" }}
                 >
-                  <span
-                    style={{ backgroundColor: "#111111", color: "#ffffff" }}
-                    className="text-[9px] font-black px-1.5 py-0.5 rounded-sm tracking-wider uppercase"
-                  >
-                    RETAIL SRP
-                  </span>
-                  <span className="text-base font-black tracking-tight" style={{ color: "#000000" }}>
-                    {formattedPrice}
-                  </span>
+                  CODE 128 &bull; MERYL SHOES BACOLOD
                 </div>
-              </div>
-            </div>
-
-            {/* Bottom Full-Width Scannable Code 128 Barcode Zone */}
-            <div
-              style={{ backgroundColor: "#ffffff", color: "#000000" }}
-              className="px-3 pt-2 pb-1.5 flex flex-col items-center justify-center"
-            >
-              <svg ref={setSvgNode} className="w-full max-w-[310px] h-auto" />
-              <div
-                className="w-full flex justify-between items-center text-[9px] font-bold uppercase tracking-widest px-1 mt-0.5"
-                style={{ color: "#52525b" }}
-              >
-                <span>CODE 128 • POS SCAN READY</span>
-                <span>MERYL SHOES BACOLOD</span>
               </div>
             </div>
           </div>
