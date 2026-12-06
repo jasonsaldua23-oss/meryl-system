@@ -447,7 +447,7 @@ describe("White-Box Test Suite: Core System Functions", () => {
 
   // 17. Code 128 Camera & Screenshot Image Decoder (Normal, Mirrored & Dark-UI Screenshot)
   test("WB-POS-015: scanImageDataForCode128 decodes Code 128 Set B/C barcodes in normal, mirrored, and full-screen dark screenshot layouts", async () => {
-    const { CODE128_PATTERNS, scanImageDataForCode128 } = await import("../lib/barcode-decoder");
+    const { CODE128_PATTERNS, hasWashedOutBarcodeArea, scanImageDataForCode128 } = await import("../lib/barcode-decoder");
 
     // Helper to synthesize a Code 128 symbol sequence into an ImageData object
     const buildBarcodeImage = (
@@ -535,6 +535,12 @@ describe("White-Box Test Suite: Core System Functions", () => {
       modulePx: 3,
     });
     expect(scanImageDataForCode128(imgNormal)).toBe("MS-000840");
+    expect(hasWashedOutBarcodeArea(imgNormal)).toBe(false);
+
+    const glare = new Uint8ClampedArray(imgNormal.data.length).fill(255);
+    expect(hasWashedOutBarcodeArea({ ...imgNormal, data: glare })).toBe(true);
+    const darkFrame = new Uint8ClampedArray(imgNormal.data.length).fill(30);
+    expect(hasWashedOutBarcodeArea({ ...imgNormal, data: darkFrame })).toBe(false);
 
     // 2. Mirrored laptop webcam frame
     const imgMirrored = buildBarcodeImage(jsBarcodeSymbols, {

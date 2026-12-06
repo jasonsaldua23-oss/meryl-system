@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { Camera, Upload, RefreshCw, AlertCircle, CheckCircle2, Barcode, Volume2 } from "lucide-react";
+import { Camera, Upload, RefreshCw, AlertCircle, CheckCircle2, Barcode, Volume2, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { createLiveBarcodeDecoder, decodeBarcodeFromSource } from "../../lib/barcode-decoder";
 
@@ -33,6 +33,7 @@ export function CameraBarcodeScannerModal({
   const [selectedCameraId, setSelectedCameraId] = useState<string>("default");
   const [cameraLoading, setCameraLoading] = useState<boolean>(true);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [showGlareHint, setShowGlareHint] = useState(false);
   const [lastResult, setLastResult] = useState<(ScanResult & { sku: string }) | null>(null);
   const [addedItems, setAddedItems] = useState<(AddedScan & { sku: string })[]>([]);
   const [continuousMode, setContinuousMode] = useState(true);
@@ -83,6 +84,7 @@ export function CameraBarcodeScannerModal({
     let scanTimer: ReturnType<typeof setInterval> | null = null;
     let isDecodingFrame = false;
     let lastFrameTime = -1;
+    let washedOutSince: number | null = null;
     const decodeFrame = createLiveBarcodeDecoder();
 
     const stopAllTracks = () => {
@@ -132,6 +134,7 @@ export function CameraBarcodeScannerModal({
         stopAllTracks();
         setCameraLoading(true);
         setScanError(null);
+        setShowGlareHint(false);
 
         if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
           throw new Error("Camera API is not available in this browser context.");
@@ -225,10 +228,12 @@ export function CameraBarcodeScannerModal({
           lastFrameTime = videoEl.currentTime;
           isDecodingFrame = true;
           try {
-            const decoded = await decodeFrame(videoEl);
-            if (decoded && isMounted) {
-              handleDetectedCode(decoded);
-            }
+            const { code, washedOut } = await decodeFrame(videoEl);
+            if (!isMounted || imageRequest.current) return;
+            const now = performance.now();
+            washedOutSince = washedOut ? (washedOutSince ?? now) : null;
+            setShowGlareHint(washedOutSince !== null && now - washedOutSince >= 800);
+            if (code) handleDetectedCode(code);
           } catch {}
           isDecodingFrame = false;
         }, 90);
@@ -433,6 +438,16 @@ export function CameraBarcodeScannerModal({
             </div>
           )}
         </div>
+
+        {!cameraLoading && !scanError && showGlareHint && (
+          <div role="status" className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
+            <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Barcode area looks too bright</p>
+              <p className="mt-0.5">Tilt the label slightly or move it out of direct light. If you’re scanning from a screen, lower its brightness.</p>
+            </div>
+          </div>
+        )}
 
         <div role="status" className="text-xs">
           {lastResult && (

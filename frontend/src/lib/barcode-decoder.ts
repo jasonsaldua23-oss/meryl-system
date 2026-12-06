@@ -422,6 +422,26 @@ export function scanImageDataForCode128(imageData: ImageData, live = false): str
   return null;
 }
 
+export function hasWashedOutBarcodeArea({ data, width, height }: ImageData): boolean {
+  // Sample the middle of the aiming guide. A bright label with visible
+  // dark bars should pass this check even when most of the label is white.
+  let bright = 0;
+  let dark = 0;
+  let total = 0;
+  for (let row = 0; row < 9; row++) {
+    const y = Math.floor(height * (0.3 + row * 0.05));
+    for (let column = 0; column < 48; column++) {
+      const x = Math.floor(width * (0.27 + column * 0.46 / 47));
+      const i = (y * width + x) * 4;
+      const luminance = (77 * data[i] + 150 * data[i + 1] + 29 * data[i + 2]) / 256;
+      if (luminance >= 240) bright++;
+      if (luminance < 175) dark++;
+      total++;
+    }
+  }
+  return bright / total >= 0.65 && dark / total < 0.12;
+}
+
 export function createLiveBarcodeDecoder() {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -435,26 +455,28 @@ export function createLiveBarcodeDecoder() {
   } catch {}
   let misses = 0;
 
-  return async (video: HTMLVideoElement): Promise<string | null> => {
-    if (!ctx) return null;
+  return async (video: HTMLVideoElement): Promise<{ code: string | null; washedOut?: boolean }> => {
+    if (!ctx) return { code: null };
     const { videoWidth: width, videoHeight: height } = video;
-    if (!width || !height) return null;
+    if (!width || !height) return { code: null };
     // Preserve the source pixels across the center band, where the guide sits.
     const bandHeight = Math.ceil(height * 0.55);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== bandHeight) canvas.height = bandHeight;
     ctx.drawImage(video, 0, Math.floor((height - bandHeight) / 2), width, bandHeight, 0, 0, width, bandHeight);
-    const hit = scanImageDataForCode128(ctx.getImageData(0, 0, width, bandHeight), true);
+    const center = ctx.getImageData(0, 0, width, bandHeight);
+    const hit = scanImageDataForCode128(center, true);
     if (hit) {
       misses = 0;
-      return hit;
+      return { code: hit };
     }
-    if (++misses % 3 !== 0) return null;
+    const washedOut = hasWashedOutBarcodeArea(center);
+    if (++misses % 3 !== 0) return { code: null, washedOut };
 
     if (detector) {
       try {
         const [result] = await detector.detect(video);
-        if (result?.rawValue) return result.rawValue.trim();
+        if (result?.rawValue) return { code: result.rawValue.trim() };
       } catch {
         detector = undefined;
       }
@@ -465,7 +487,8 @@ export function createLiveBarcodeDecoder() {
     canvas.width = fullWidth;
     canvas.height = fullHeight;
     ctx.drawImage(video, 0, 0, fullWidth, fullHeight);
-    return scanImageDataForCode128(ctx.getImageData(0, 0, fullWidth, fullHeight), true);
+    const code = scanImageDataForCode128(ctx.getImageData(0, 0, fullWidth, fullHeight), true);
+    return { code, washedOut: !code && washedOut };
   };
 }
 
