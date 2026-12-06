@@ -554,6 +554,20 @@ describe("White-Box Test Suite: Core System Functions", () => {
       blur: true,
     });
     expect(scanImageDataForCode128(imgDarkScreenshot)).toBe("MS-000840");
+
+    // A slanted label with a short bar height forces a diagonal scan across the complete code.
+    const tiltedFrame = new Uint8ClampedArray(imgMirrored.data.length).fill(255);
+    const { width, height } = imgMirrored;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const sourceY = y - Math.round((x - width / 2) * 0.213);
+        if (Math.abs(sourceY - height / 2) > 8) continue;
+        const index = (y * width + x) * 4;
+        tiltedFrame[index] = tiltedFrame[index + 1] = tiltedFrame[index + 2] =
+          imgMirrored.data[(sourceY * width + x) * 4];
+      }
+    }
+    expect(scanImageDataForCode128({ ...imgMirrored, data: tiltedFrame }, true)).toBe("MS-000840");
   });
 });
 

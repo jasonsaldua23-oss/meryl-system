@@ -23,6 +23,7 @@ import { exactIlikePattern, findCustomerWithEmail, isValidCustomerEmail, normali
 import { normalizeProductDepartment } from "../../lib/product-department";
 import { normalizeSku, isMatchingSku } from "../../lib/sku";
 import { CameraBarcodeScannerModal } from "./CameraBarcodeScannerModal";
+import { useScanSound } from "../../lib/scan-sound";
 import merylLogoBw from "../../assets/Meryl_Logo_BW.svg";
 
 type CartItem = {
@@ -391,6 +392,7 @@ export function PointOfSale() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [skuInput, setSkuInput] = useState("");
   const [isCameraScannerOpen, setIsCameraScannerOpen] = useState(false);
+  const scanSound = useScanSound();
   const skuInputRef = useRef<HTMLInputElement | null>(null);
 
   const customers = (customersQuery.data as any[]) ?? [];
@@ -790,10 +792,13 @@ export function PointOfSale() {
     return withPromo.map(({ _promo, ...clean }: any) => clean as CartItem);
   };
 
-  const addVariantToCart = (selectedVariant: ProductVariant, requestedQuantity: number) => {
+  const addVariantToCart = (selectedVariant: ProductVariant, requestedQuantity: number, showToast = true) => {
+    const reject = (message: string) => {
+      if (showToast) toast.error(message);
+      return { added: false as const, message };
+    };
     if (!isSellableProduct(selectedVariant)) {
-      toast.error("This product is not sellable. Set it to Active and make sure it has stock first.");
-      return false;
+      return reject("This product is not sellable. Set it to Active and make sure it has stock first.");
     }
     const meta = productMetaById.get(selectedVariant.product_id);
     const productNameLc = String(meta?.productName ?? selectedVariant.product_name).toLowerCase();
@@ -832,13 +837,11 @@ export function PointOfSale() {
     const existingBogoPairs = cart.filter((item) => item.product_id === selectedVariant.product_id && isBogoCartItem(item)).length;
     const nextProductQuantity = existingProductQuantity + quantityToAdd;
     if (isBogoApplied && existingBogoPairs + 1 > BOGO_MAX_PAIRS_PER_TRANSACTION) {
-      toast.error(`BOGO limit is ${BOGO_MAX_PAIRS_PER_TRANSACTION} pairs per product per transaction.`);
-      return false;
+      return reject(`BOGO limit is ${BOGO_MAX_PAIRS_PER_TRANSACTION} pairs per product per transaction.`);
     }
     if (nextProductQuantity > selectedVariant.stock_quantity) {
       const promoHint = isBogoApplied ? " BOGO consumes 2 units for every paid pair." : "";
-      toast.error(`Only ${selectedVariant.stock_quantity} units available in stock.${promoHint}`);
-      return false;
+      return reject(`Only ${selectedVariant.stock_quantity} units available in stock.${promoHint}`);
     }
     const shouldApplyBundleNow = (() => {
       if (!isBundleApplied || !matchedPromotion) return false;
@@ -918,18 +921,18 @@ export function PointOfSale() {
     setSelectedColor("");
     setSelectedSize("");
     setQuantity("1");
-    if (isBogoApplied) {
+    if (showToast && isBogoApplied) {
       toast.success("BOGO applied: 2 pairs locked as buy-1-get-1");
-    } else if (isBundleApplied && !shouldApplyBundleNow) {
+    } else if (showToast && isBundleApplied && !shouldApplyBundleNow) {
       toast.success("Bundle selected. Add at least 2 qualifying items to activate discount.");
-    } else if (isBundleApplied && shouldApplyBundleNow) {
+    } else if (showToast && isBundleApplied && shouldApplyBundleNow) {
       toast.success("Bundle discount applied.");
-    } else if (matchedPromotion) {
+    } else if (showToast && matchedPromotion) {
       toast.success("Product added with active promotion applied");
-    } else {
+    } else if (showToast) {
       toast.success("Product added to cart");
     }
-    return true;
+    return { added: true as const, quantity: quantityToAdd };
   };
 
   const addToCart = () => {
@@ -949,7 +952,7 @@ export function PointOfSale() {
     }
 
     const added = addVariantToCart(selectedVariant, requestedQuantity);
-    if (!added) return;
+    if (!added.added) return;
 
     setSelectedProductKey("");
     setSelectedColor("");
@@ -981,17 +984,23 @@ export function PointOfSale() {
 
   const quickAddToCart = (variant: ProductVariant) => {
     const added = addVariantToCart(variant, 1);
-    if (!added) return;
+    if (!added.added) return;
     setIsProductGridOpen(false);
     setProductSearch("");
   };
 
-  const processSkuLookup = (rawCode: string) => {
+  const processSkuLookup = (rawCode: string, fromCamera = false) => {
     const raw = rawCode.trim();
+    const reject = (message: string) => {
+      if (!fromCamera) {
+        toast.error(message);
+        skuInputRef.current?.select();
+      }
+      return { added: false as const, message };
+    };
     if (!raw) {
-      toast.error("Please scan a barcode or enter a SKU.");
-      skuInputRef.current?.focus();
-      return;
+      if (!fromCamera) skuInputRef.current?.focus();
+      return reject("Please scan a barcode or enter a SKU.");
     }
 
     const querySku = normalizeSku(raw);
@@ -1004,39 +1013,39 @@ export function PointOfSale() {
     );
 
     if (!match) {
-      toast.error(`SKU "${raw}" not found in product database.`);
-      skuInputRef.current?.select();
-      return;
+      return reject(`SKU "${raw}" not found in product database.`);
     }
 
     if (match.status === "Inactive") {
-      toast.error(`Product "${match.product_name}" (${match.sku || raw}) is inactive or archived.`);
-      skuInputRef.current?.select();
-      return;
+      return reject(`Product "${match.product_name}" is inactive or archived.`);
     }
 
     if (match.status === "Expired") {
-      toast.error(`Product "${match.product_name}" (${match.sku || raw}) is expired and cannot be sold.`);
-      skuInputRef.current?.select();
-      return;
+      return reject(`Product "${match.product_name}" is expired and cannot be sold.`);
     }
 
     if (match.stock_quantity <= 0) {
-      toast.error(`Product "${match.product_name}" (${match.sku || raw}) is currently out of stock.`);
-      skuInputRef.current?.select();
-      return;
+      return reject(`Product "${match.product_name}" is out of stock.`);
     }
 
-    const added = addVariantToCart(match, 1);
-    if (added) {
+    const result = addVariantToCart(match, 1, !fromCamera);
+    if (!result.added) {
+      if (!fromCamera) skuInputRef.current?.select();
+      return result;
+    }
+    if (!fromCamera) {
       setSkuInput("");
       // Keep focus on input for fast rapid scanning (USB scanner or keyboard)
       setTimeout(() => {
         skuInputRef.current?.focus();
       }, 50);
-    } else {
-      skuInputRef.current?.select();
     }
+    return {
+      ...result,
+      productId: match.product_id,
+      name: match.product_name,
+      variant: productVariantLabel(match),
+    };
   };
 
   const handleSkuScanOrEntry = (e?: React.FormEvent) => {
@@ -1764,7 +1773,10 @@ function formatReceiptNumber(salesId?: string) {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setIsCameraScannerOpen(true)}
+                    onClick={() => {
+                      scanSound.unlock();
+                      setIsCameraScannerOpen(true);
+                    }}
                     className="border-[#343447] bg-[#1c1c28] text-yellow-300 hover:bg-[#262636] hover:text-yellow-200 font-semibold text-xs h-10 px-3.5 rounded-xl shrink-0 flex items-center gap-1.5"
                     title="Scan Code 128 barcode using webcam, phone camera, or barcode image"
                   >
@@ -1783,10 +1795,9 @@ function formatReceiptNumber(salesId?: string) {
               <CameraBarcodeScannerModal
                 isOpen={isCameraScannerOpen}
                 onClose={() => setIsCameraScannerOpen(false)}
-                onDetectedSku={(scannedCode) => {
-                  setSkuInput(scannedCode);
-                  processSkuLookup(scannedCode);
-                }}
+                onDetectedSku={(scannedCode) => processSkuLookup(scannedCode, true)}
+                unlockSound={scanSound.unlock}
+                playSound={scanSound.play}
               />
 
               {/* 1. SELECT PRODUCT DROPDOWN */}

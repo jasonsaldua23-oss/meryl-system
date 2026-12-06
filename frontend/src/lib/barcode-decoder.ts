@@ -375,12 +375,29 @@ function tryDecodeRowSignal(grayRow: Float32Array, width: number): string | null
  * Scans an ImageData buffer across 60 horizontal scanlines (with vertical 3-row averaging
  * to suppress sensor noise) in both normal and mirrored orientations.
  */
-export function scanImageDataForCode128(imageData: ImageData): string | null {
+export function scanImageDataForCode128(imageData: ImageData, live = false): string | null {
   const { data, width, height } = imageData;
   if (width < 40 || height < 5) return null;
 
   const numScanlines = Math.min(72, Math.max(24, Math.floor(height / 6)));
   const grayRow = new Float32Array(width);
+
+  if (live) {
+    // Try the reticle first. Sampling diagonally keeps the original bar detail
+    // and handles tilted labels without redrawing or upscaling the frame.
+    for (const slope of [0, -0.105, 0.105, -0.213, 0.213, -0.325, 0.325]) {
+      for (const fraction of [0.5, 0.36, 0.64, 0.22, 0.78]) {
+        for (let x = 0; x < width; x++) {
+          const y = Math.max(0, Math.min(height - 1, Math.round(height * fraction + (x - width / 2) * slope)));
+          const i = (y * width + x) * 4;
+          grayRow[x] = (77 * data[i] + 150 * data[i + 1] + 29 * data[i + 2]) / 256;
+        }
+        const decoded = tryDecodeRowSignal(grayRow, width);
+        if (decoded) return decoded;
+      }
+    }
+    return null;
+  }
 
   for (let s = 1; s < numScanlines; s++) {
     const yCenter = Math.floor((height * s) / numScanlines);
@@ -403,6 +420,53 @@ export function scanImageDataForCode128(imageData: ImageData): string | null {
   }
 
   return null;
+}
+
+export function createLiveBarcodeDecoder() {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  type NativeDetector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+  let detector: NativeDetector | undefined;
+  try {
+    const Detector = (window as Window & {
+      BarcodeDetector?: new (options: { formats: string[] }) => NativeDetector;
+    }).BarcodeDetector;
+    if (Detector) detector = new Detector({ formats: ["code_128"] });
+  } catch {}
+  let misses = 0;
+
+  return async (video: HTMLVideoElement): Promise<string | null> => {
+    if (!ctx) return null;
+    const { videoWidth: width, videoHeight: height } = video;
+    if (!width || !height) return null;
+    // Preserve the source pixels across the center band, where the guide sits.
+    const bandHeight = Math.ceil(height * 0.55);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== bandHeight) canvas.height = bandHeight;
+    ctx.drawImage(video, 0, Math.floor((height - bandHeight) / 2), width, bandHeight, 0, 0, width, bandHeight);
+    const hit = scanImageDataForCode128(ctx.getImageData(0, 0, width, bandHeight), true);
+    if (hit) {
+      misses = 0;
+      return hit;
+    }
+    if (++misses % 3 !== 0) return null;
+
+    if (detector) {
+      try {
+        const [result] = await detector.detect(video);
+        if (result?.rawValue) return result.rawValue.trim();
+      } catch {
+        detector = undefined;
+      }
+    }
+    // Periodically look outside the guide too, at a bounded working resolution.
+    const fullWidth = Math.min(width, 1280);
+    const fullHeight = Math.max(1, Math.round(height * fullWidth / width));
+    canvas.width = fullWidth;
+    canvas.height = fullHeight;
+    ctx.drawImage(video, 0, 0, fullWidth, fullHeight);
+    return scanImageDataForCode128(ctx.getImageData(0, 0, fullWidth, fullHeight), true);
+  };
 }
 
 /**
