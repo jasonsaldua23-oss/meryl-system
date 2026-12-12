@@ -64,7 +64,7 @@ function MobileRecords({ children, label }: { children: React.ReactNode; label?:
           return <div className="mobile-record-empty" key={row.key ?? index}>{cells[0].props.children}</div>;
         }
         const remaining = cells.map((_, i) => i).filter(i => i !== imageIndex && i !== primaryIndex && i !== identifierIndex && !keyIndexes.includes(i) && !actionIndexes.includes(i));
-        const field = (i: number) => cells[i] && <div key={i} className="mobile-record-field" onClick={cells[i].props.onClick}>
+        const field = (i: number) => cells[i] && <div key={i} data-field={labels[i]} className={`mobile-record-field${/status/i.test(labels[i]) ? ' mobile-record-field-wide' : ''}`} onClick={cells[i].props.onClick}>
           <dt>{labels[i] || 'Selection'}</dt><dd>{cells[i].props.children}</dd>
         </div>;
         return (

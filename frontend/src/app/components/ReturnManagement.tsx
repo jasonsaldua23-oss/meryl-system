@@ -1,3 +1,5 @@
+import { ResponsiveFilters } from "./ResponsiveFilters";
+import { ChoiceSelect } from "./ChoiceSelect";
 import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -2818,187 +2820,22 @@ export function ReturnManagement() {
         </div>
       </CardHeader>
         <CardContent className="space-y-4 pt-4">
-          {/* FILTER CONTROLS BAR: Search, Staff Filter, Date Range Presets & Pickers */}
-          <div className="space-y-3 bg-[#12121A] p-3.5 rounded-xl border border-[#24242F]">
-            <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-              {/* Box 1: Search Bar */}
-              <div className="relative flex-1 min-w-[240px]">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-yellow-400 pointer-events-none" />
-                <Input
-                  placeholder="Search by replacement ID, receipt #, customer, shoe..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-[#181824] border-[#282836] text-white placeholder:text-zinc-500 text-sm focus-visible:ring-yellow-400/40 rounded-xl"
-                />
-              </div>
-
-              {/* Box 2: Staff Dropdown Filter */}
-              <div className="w-full xl:w-64 shrink-0">
-                <Select value={selectedStaff} onValueChange={setSelectedStaff}>
-                  <SelectTrigger className="w-full bg-[#181824] border-[#282836] text-zinc-200 text-sm focus:ring-yellow-400/40 rounded-xl">
-                    <div className="flex items-center gap-2 truncate">
-                      <Users className="w-4 h-4 text-yellow-400 shrink-0" />
-                      <SelectValue placeholder="All Staff" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#181824] border-[#2E2E3E] text-zinc-200 max-h-64 shadow-2xl">
-                    <SelectItem value="all">All Staff</SelectItem>
-                    {staffOptions.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name} {c.code ? `(${c.code})` : ""}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Box 3: Status Dropdown Filter */}
-              <div className="w-full xl:w-44 shrink-0">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full bg-[#181824] border-[#282836] text-zinc-200 text-sm focus:ring-yellow-400/40 rounded-xl">
-                    <div className="flex items-center gap-2 truncate">
-                      <ShieldCheck className="w-4 h-4 text-yellow-400 shrink-0" />
-                      <SelectValue placeholder="All Status" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#181824] border-[#2E2E3E] text-zinc-200 shadow-2xl">
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="Completed">Completed</SelectItem>
-                    <SelectItem value="Pending">Pending</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Presets: All, Daily, Weekly, Monthly, Quarterly, Annually */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-[#181824] border border-[#282836] text-xs flex-wrap">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("all")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "all"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("today")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "today"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Daily
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("week")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "week"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Weekly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("month")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "month"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Monthly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("quarter")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "quarter"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Quarterly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("year")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "year"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Annually
-                  </Button>
-                </div>
-
-                {hasActiveFilters && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={handleResetFilters}
-                    className="h-7 px-2 text-xs text-yellow-400 hover:text-yellow-300 hover:bg-yellow-400/10 flex items-center gap-1 rounded-md"
-                    title="Reset all filters"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Reset</span>
-                  </Button>
-                )}
-              </div>
+          <div className="space-y-3 rounded-xl border border-[#24242F] bg-[#12121A] p-3.5">
+            <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-yellow-400" />
+              <Input placeholder="Search by replacement ID, receipt #, customer, shoe..." value={searchTerm} onChange={event => setSearchTerm(event.target.value)} className="pl-10 bg-[#181824] border-[#282836] text-white rounded-xl" />
             </div>
-
-            {/* Custom Date Pickers Sub-Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#24242F] text-xs text-zinc-300">
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-1.5 font-medium text-yellow-400">
-                  <Calendar className="w-4 h-4 text-yellow-400" />
-                  <span>Date Range:</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-zinc-400">From</span>
-                  <Input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => handleCustomDateChange("start", e.target.value)}
-                    className="h-8 w-36 bg-[#181824] border-[#282836] text-white text-xs px-2.5 rounded-lg cursor-pointer [color-scheme:dark]"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-zinc-400">To</span>
-                  <Input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => handleCustomDateChange("end", e.target.value)}
-                    className="h-8 w-36 bg-[#181824] border-[#282836] text-white text-xs px-2.5 rounded-lg cursor-pointer [color-scheme:dark]"
-                  />
-                </div>
+            <ResponsiveFilters activeCount={[selectedStaff !== 'all', statusFilter !== 'all', datePreset !== 'all'].filter(Boolean).length} summary={[selectedStaff !== 'all' ? 'Staff selected' : '', statusFilter !== 'all' ? statusFilter : '', datePreset !== 'all' ? datePreset === 'custom' ? [startDate, endDate].filter(Boolean).join(' to ') : datePreset : ''].filter(Boolean).join(' / ')} onReset={handleResetFilters}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <ChoiceSelect label="Replacement staff" value={selectedStaff} onChange={setSelectedStaff} options={[{ value: 'all', label: 'All staff' }, ...staffOptions.map(staff => ({ value: staff.id, label: staff.name + (staff.code ? ' (' + staff.code + ')' : '') }))]} />
+                <ChoiceSelect<typeof statusFilter> label="Replacement status" value={statusFilter} onChange={setStatusFilter} options={[{ value: 'all', label: 'All status' }, { value: 'Completed', label: 'Completed' }, { value: 'Pending', label: 'Pending' }]} />
+                <ChoiceSelect<typeof datePreset> label="Replacement period" value={datePreset} onChange={applyDatePreset} options={[{ value: 'all', label: 'All dates' }, { value: 'today', label: 'Daily' }, { value: 'week', label: 'Weekly' }, { value: 'month', label: 'Monthly' }, { value: 'quarter', label: 'Quarterly' }, { value: 'year', label: 'Annually' }, { value: 'custom', label: 'Custom range' }]} />
               </div>
-
-              <div className="text-xs text-zinc-400">
-                Showing <strong className="text-yellow-400">{filteredReturns.length}</strong> of {visibleReturns.length} replacements
-              </div>
-            </div>
+              {datePreset === 'custom' && <div className="mobile-date-fields mt-3 grid sm:grid-cols-2 gap-3">
+                <label className="grid gap-2 text-xs text-zinc-400">From<Input aria-label="Replacement start date" type="date" value={startDate} max={endDate || undefined} onChange={event => handleCustomDateChange('start', event.target.value)} className="min-h-11 w-full bg-[#181824] border-[#282836] text-white [color-scheme:dark]" /></label>
+                <label className="grid gap-2 text-xs text-zinc-400">To<Input aria-label="Replacement end date" type="date" value={endDate} min={startDate || undefined} onChange={event => handleCustomDateChange('end', event.target.value)} className="min-h-11 w-full bg-[#181824] border-[#282836] text-white [color-scheme:dark]" /></label>
+              </div>}
+            </ResponsiveFilters>
+            <p className="text-xs text-zinc-400">Showing <strong className="text-yellow-400">{filteredReturns.length}</strong> of {visibleReturns.length} replacements</p>
           </div>
 
           <div className="border border-[#24242F] rounded-xl overflow-x-auto bg-[#121218] scrollbar-hide">

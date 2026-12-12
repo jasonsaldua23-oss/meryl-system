@@ -2429,8 +2429,8 @@ function ProductSettingsPage({
           </div>
 
           {/* MODAL FOOTER */}
-          <DialogFooter className="border-t border-[#232332] bg-[#181824] px-6 py-4 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
-            <div className="flex items-center gap-2">
+          <DialogFooter className="stock-settings-footer border-t border-[#232332] bg-[#181824] px-6 py-4 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+            <div className="stock-secondary-actions flex items-center gap-2">
               {activeProduct && onPrintBarcode && (
                 <Button
                   type="button"

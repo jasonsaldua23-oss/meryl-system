@@ -1,3 +1,4 @@
+import { useIsMobile } from "./ui/use-mobile";
 import { CompactValue } from "./CompactValue";
 import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { useMemo } from "react";
@@ -30,6 +31,7 @@ function localDayKey(date: Date) {
 }
 
 export function Dashboard() {
+  const mobile = useIsMobile();
   const salesQuery = useSales();
   const productsQuery = useProducts();
   const customersQuery = useCustomers();
@@ -204,6 +206,8 @@ export function Dashboard() {
     };
   }, [sales, products, customers, salesDetails]);
 
+  const weeklyRevenue = revenueData.reduce((sum, day) => sum + day.value, 0);
+
   const loading =
     salesQuery.isLoading ||
     productsQuery.isLoading ||
@@ -327,9 +331,9 @@ export function Dashboard() {
               <p className="text-xs text-white/40 mt-0.5">Last 7 days performance</p>
             </div>
           </div>
-          <div className="h-64">
+          {revenueData.every(day => day.value === 0) ? <div className="dashboard-chart-empty" role="status"><TrendingUp className="size-7 text-yellow-400/60" /><p>No revenue recorded in the last 7 days</p><span>Sales from earlier periods are still included in your total revenue.</span></div> : <><p className="mb-3 text-xl font-semibold text-white">{formatPeso(weeklyRevenue)}<span className="ml-2 text-xs font-normal text-zinc-400">this week</span></p><div className="dashboard-revenue-chart h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueData} margin={{ top: 8, right: 28, left: 28, bottom: 12 }}>
+              <AreaChart data={revenueData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#E5202A" stopOpacity={0.4} />
@@ -344,8 +348,9 @@ export function Dashboard() {
                   tickLine={false}
                   axisLine={false}
                   interval={0}
-                  padding={{ left: 24, right: 24 }}
+                  padding={{ left: 8, right: 8 }}
                 />
+                <YAxis width={42} stroke="#ffffff50" fontSize={10} tickLine={false} axisLine={false} tickFormatter={value => new Intl.NumberFormat("en-PH", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value))} />
                 <Tooltip
                   formatter={(value) => [formatPeso(Number(value)), "Revenue"]}
                   contentStyle={{
@@ -362,7 +367,7 @@ export function Dashboard() {
                 <Area type="monotone" dataKey="value" stroke="#FFD60A" strokeWidth={2.5} fill="url(#revFill)" />
               </AreaChart>
             </ResponsiveContainer>
-          </div>
+          </div></>}
         </div>
 
         <div className="rounded-2xl p-6 bg-[#16161C] border border-white/5">
@@ -372,6 +377,12 @@ export function Dashboard() {
               <p className="text-xs text-white/50 mt-0.5">Inventory mix</p>
             </div>
           </div>
+          {mobile ? <div className="dashboard-category-bars" aria-label="Inventory category distribution">
+            {categoryData.length ? categoryData.map((category, index) => <div className="dashboard-category-row" key={category.name}>
+              <div><span>{category.name}</span><strong>{category.value}%</strong></div>
+              <div className="dashboard-category-track" role="meter" aria-label={category.name} aria-valuenow={category.value} aria-valuemin={0} aria-valuemax={100}><div style={{ width: category.value + '%', background: index % 2 === 0 ? '#E5202A' : '#FFD60A' }} /></div>
+            </div>) : <p className="text-sm text-zinc-400">Categories appear here when products are added.</p>}
+          </div> : <>
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData}>
@@ -433,6 +444,7 @@ export function Dashboard() {
               </div>
             ))}
           </div>
+          </>}
         </div>
       </div>
 

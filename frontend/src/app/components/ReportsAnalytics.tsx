@@ -1,3 +1,5 @@
+import { ChoiceSelect } from "./ChoiceSelect";
+import { ResponsivePeriod } from "./ResponsivePeriod";
 import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -3685,24 +3687,8 @@ export function ReportsAnalytics() {
                 </div>
 
                 {/* Controls: Timeframe Quick-Pills + Metric Toggle */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {/* Timeframe Quick-Pills */}
-                  <div className="flex items-center bg-[#151520] border border-[#2b2b3b] rounded-xl p-1 shadow-inner">
-                    {(['daily', 'weekly', 'monthly', 'quarterly', 'annually'] as const).map((period) => (
-                      <button
-                        key={period}
-                        type="button"
-                        onClick={() => setTimeRange(period)}
-                        className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
-                          timeRange === period
-                            ? 'bg-yellow-400 text-red-950 font-bold shadow'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {period}
-                      </button>
-                    ))}
-                  </div>
+                <div className="rankings-controls flex flex-wrap items-center gap-2.5">
+                  <ResponsivePeriod<ReportPeriod> label="Ranking period" value={timeRange} onChange={setTimeRange} options={[{ id: 'daily', label: 'Daily' }, { id: 'weekly', label: 'Weekly' }, { id: 'monthly', label: 'Monthly' }, { id: 'quarterly', label: 'Quarterly' }, { id: 'annually', label: 'Annually' }, ...(timeRange === 'custom' ? [{ id: 'custom' as ReportPeriod, label: 'Custom range' }] : [])]} />
 
                   {/* Metric Switcher */}
                   <div className="flex items-center bg-[#151520] border border-[#2b2b3b] rounded-xl p-1 shadow-inner">
@@ -3733,7 +3719,8 @@ export function ReportsAnalytics() {
               </div>
 
               {/* Dimension Navigation Tabs */}
-              <div className="flex items-center gap-1.5 pt-3 overflow-x-auto [scrollbar-width:none]">
+              <div className="md:hidden pt-3"><ChoiceSelect<typeof topDimensionTab> label="Rank by" value={topDimensionTab} onChange={setTopDimensionTab} options={[{"value":"products","label":"Shoe Models"},{"value":"brand","label":"Brand"},{"value":"size","label":"Size"},{"value":"variant","label":"Variant (Color)"},{"value":"category","label":"Category"},{"value":"gender","label":"Department"},{"value":"payment","label":"Payment Method"},{"value":"grid","label":"All Dimensions (Grid)"}]} /></div>
+              <div className="hidden md:flex items-center gap-1.5 pt-3 overflow-x-auto [scrollbar-width:none]">
                 {[
                   { id: 'products', label: 'Shoe Models', icon: Package },
                   { id: 'brand', label: 'Brand', icon: Tag },

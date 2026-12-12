@@ -1,4 +1,5 @@
 import { ResponsivePeriod } from "./ResponsivePeriod";
+import { ChoiceSelect } from './ChoiceSelect';
 import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { type ComponentType, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -1348,9 +1349,7 @@ export function PredictiveAnalytics() {
 
   return (
     <div className="analytics-page space-y-6">
-      <label className="analytics-mobile-selector text-xs text-zinc-400">Analytics view
-        <select aria-label="Analytics view" value={analyticsView} onChange={(event) => setAnalyticsView(event.target.value as typeof analyticsView)} className="mt-2 w-full min-h-11 rounded-xl border border-white/10 bg-[#1c1c28] px-3 text-sm font-semibold text-white">{filterTabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}</select>
-      </label>
+      <div className="analytics-mobile-selector"><ChoiceSelect<typeof analyticsView> label="Analytics view" value={analyticsView} onChange={setAnalyticsView} options={filterTabs.map(tab => ({ value: tab.id, label: tab.label }))} /></div>
       <div className="analytics-desktop-tabs rounded-2xl border border-[#2b2b36] bg-[#16161d] p-2">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
           {filterTabs.map((tab) => {
