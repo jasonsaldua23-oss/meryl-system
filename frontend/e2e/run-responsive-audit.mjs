@@ -27,6 +27,8 @@ try {
     } catch (error) {
       failed = true;
       console.error(error);
+      await page.screenshot({ path: 'test-results/responsive-audit/last-failure.png', fullPage: true }).catch(() => {});
+      console.error((await page.locator('body').ariaSnapshot()).slice(-14000));
     } finally {
       await context.close();
     }

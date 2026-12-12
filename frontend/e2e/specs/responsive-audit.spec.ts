@@ -4,13 +4,19 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const evidence = 'test-results/responsive-audit';
 const adminViews = ['Dashboard', 'Point of Sale', 'Product List', 'Product Settings', 'Inventory', 'Inventory Log', 'Sales', 'Customers', 'Replacement', 'Analytics', 'Promotions', 'Reports', 'Users', 'Security & Audit'];
 
-async function isolatedSession(page: Page, role = 'Administrator', populated: boolean | 'many' = false) {
+async function isolatedSession(page: Page, role = 'Administrator', populated: boolean | 'many' | 'rich' = false) {
   const user = { user_id: 'audit-user', name: 'Audit User', username: 'audit', role_id: 'audit-role', role_name: role, status: 'Active', session_token: 'isolated-audit-token' };
   const category = { category_id: 'audit-category', category_name: 'Running' };
   const inventory = { inventory_id: 'audit-inventory', product_id: 'audit-product', stock_quantity: 10, reserved_quantity: 0, reorder_level: 2, srp: 2000, inventory_status: 'active' };
   const product = { product_id: 'audit-product', sku: 'MS-000001', product_name: 'Audit Running Shoe With A Long Model Name', brand: 'Nike', color: 'Black', gender: 'Unisex', size: '40', status: 'active', unit_price: 1500, category_id: category.category_id, category, inventory: [inventory] };
   const customer = { customer_id: 'audit-customer', name: 'Audit Customer With A Long Name', email: 'audit@example.test', contact_number: '09171234567', address: 'A long synthetic address for responsive table verification', gender: 'Female', age: 28, status: 'Active' };
   const sale = { sales_id: 'audit-sale', user_id: user.user_id, customer_id: customer.customer_id, transaction_date: new Date().toISOString(), total_amount: 2000, customer, user, payment: [{ payment_method: 'cash', payment_status: 'completed', amount_paid: 2000 }], sales_details: [{ sales_detail_id: 'audit-detail', product_id: product.product_id, quantity: 1, price: 2000, subtotal: 2000, product }] };
+  if (populated === 'rich') {
+    sale.total_amount = 125400;
+    sale.payment[0].amount_paid = 125400;
+    sale.sales_details[0].price = 125400;
+    sale.sales_details[0].subtotal = 125400;
+  }
   const fixtures: Record<string, unknown> = { product: [product], inventory: [{ ...inventory, product }], category: [category], customer: [customer], sales_transaction: [sale], user: [user] };
   if (populated === 'many') fixtures.customer = Array.from({ length: 81 }, (_, i) => ({ ...customer, customer_id: `customer-${i}`, name: `Customer ${String(i + 1).padStart(3, '0')}`, email: `customer-${i}@example.test` }));
   // Never forward data requests to a live service. These tests verify UI behavior,
@@ -137,13 +143,12 @@ test('mobile forms, analytics tabs, report types and notification interactions',
   await page.getByRole('button', { name: 'Search Products', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[role="dialog"] input').first().fill('audit-model');
-  const tableScroll = page.locator('[role="dialog"] [data-slot="table-container"]').first();
-  expect(await tableScroll.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();
+  await expect(page.locator('[role="dialog"] [data-slot="mobile-records"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await navigate(page, 'Analytics');
   for (const tab of ['Product Analytics', 'Department Analytics', 'Sales Analytics', 'Promotion Analytics']) {
-    await page.getByRole('button', { name: new RegExp(`^${tab}`) }).click();
+    await page.getByRole('combobox', { name: 'Analytics view', exact: true }).selectOption({ label: tab });
     failures.push({ view: tab, ...await overflow(page) });
   }
   await navigate(page, 'Reports');
@@ -241,13 +246,14 @@ test('populated pages, SKU cart interaction and failed customer edits', async ({
   await navigate(page, 'Point of Sale');
   await page.locator('#skuScanInput').fill('MS-000001');
   await page.locator('#skuScanInput').press('Enter');
-  await expect(page.locator('main table').getByText('Audit Running Shoe With A Long Model Name', { exact: true })).toBeVisible();
-  await expect(page.locator('main table input[inputmode="numeric"]').first()).toHaveValue('1');
+  await expect(page.locator('[data-slot="mobile-records"]').getByText('Audit Running Shoe With A Long Model Name', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-slot="mobile-records"] input[inputmode="numeric"]').first()).toHaveValue('1');
   await page.locator('#skuScanInput').fill('MS-000001');
   await page.locator('#skuScanInput').press('Enter');
-  await expect(page.locator('main table input[inputmode="numeric"]').first()).toHaveValue('2');
+  await expect(page.locator('[data-slot="mobile-records"] input[inputmode="numeric"]').first()).toHaveValue('2');
   await page.screenshot({ path: `${evidence}/populated-mobile-cart.png` });
   await navigate(page, 'Customers');
+  await page.locator('.mobile-record-actions summary').first().click();
   await page.getByRole('button', { name: 'Edit Audit Customer With A Long Name', exact: true }).click();
   await page.getByRole('dialog').locator('#name').fill('Edited Customer');
   await page.route('**/rest/v1/customer?**', route => route.request().method() === 'PATCH'
@@ -266,13 +272,107 @@ test('mobile pagination and customer search operate on rendered records', async 
   await navigate(page, 'Customers');
   const pages = page.getByRole('navigation', { name: 'Table pages', exact: true });
   await pages.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.locator('main table').getByText('Customer 011', { exact: true })).toBeVisible();
-  await expect(page.locator('main table').getByText('Customer 001', { exact: true })).toHaveCount(0);
+  await expect(page.locator('[data-slot="mobile-records"]').getByText('Customer 011', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-slot="mobile-records"]').getByText('Customer 001', { exact: true })).toHaveCount(0);
   expect((await overflow(page)).mainOverflow).toBeFalsy();
   await page.getByPlaceholder('Search by name, email, or phone...').fill('Customer 081');
-  await expect(page.locator('main table tbody tr')).toHaveCount(1);
-  await expect(page.locator('main table').getByText('Customer 081', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-slot="mobile-record"]')).toHaveCount(1);
+  await expect(page.locator('[data-slot="mobile-records"]').getByText('Customer 081', { exact: true })).toBeVisible();
   await expect(pages).toHaveCount(0);
   await page.getByPlaceholder('Search by name, email, or phone...').fill('no-such-customer');
-  await expect(page.locator('main table')).toContainText('No customers');
+  await expect(page.locator('[data-slot="mobile-records"]')).toContainText('No customers');
+});
+
+test('mobile record details, action menus, filter sheets and chart data work', async ({ page }) => {
+  test.setTimeout(120000);
+  mkdirSync(evidence, { recursive: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await isolatedSession(page, 'Administrator', true);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await expect(page.locator('.dashboard-metric')).toHaveCount(4);
+  const gridColumns = await page.locator('.dashboard-metrics').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(gridColumns).toBe(2);
+  await expect(page.getByText('No previous-period data').first()).toBeVisible();
+  await page.screenshot({ path: `${evidence}/redesign-dashboard-390.png` });
+  await navigate(page, 'Product List');
+  await expect(page.locator('main table')).toHaveCount(0);
+  const record = page.locator('[data-slot="mobile-record"]').first();
+  await expect(record).toContainText('10 available');
+  await record.locator('.mobile-record-details summary').click();
+  await expect(record.getByText('Running', { exact: true })).toBeVisible();
+  await record.locator('.mobile-record-actions summary').click();
+  await record.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Edit Product', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  const filters = page.getByRole('dialog', { name: 'Filter records', exact: true });
+  await expect(filters).toBeVisible();
+  await filters.getByRole('button', { name: 'Show results', exact: true }).click();
+  await page.screenshot({ path: `${evidence}/redesign-products-390.png` });
+  await navigate(page, 'Promotions');
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  await page.getByRole('combobox', { name: 'Promotion period', exact: true }).selectOption('custom');
+  const from = page.getByRole('textbox', { name: 'Promotion start date', exact: true });
+  // Native date inputs do not expose a textbox role consistently in Chromium.
+  await page.locator('input[aria-label="Promotion start date"]').fill('2026-12-01');
+  await page.locator('input[aria-label="Promotion end date"]').fill('2026-12-31');
+  for (const input of await page.locator('input[type="date"]').all()) {
+    const bounds = await input.boundingBox();
+    expect(bounds!.width).toBeGreaterThan(200);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+  }
+  await page.screenshot({ path: `${evidence}/redesign-promotion-filters-390.png` });
+  await page.getByRole('button', { name: 'Show results', exact: true }).click();
+  await expect(page.locator('.mobile-filter-summary')).toContainText('2026-12-01 to 2026-12-31');
+  await navigate(page, 'Analytics');
+  const sizeStyles = page.getByLabel('Size availability by style');
+  await sizeStyles.locator('summary').first().click();
+  await expect(sizeStyles.getByText('EU 40', { exact: true })).toBeVisible();
+  await page.screenshot({ path: `${evidence}/redesign-size-curve-390.png` });
+  await page.getByRole('combobox', { name: 'Analytics view', exact: true }).selectOption('sales');
+  await page.getByRole('combobox', { name: 'Revenue period', exact: true }).selectOption('daily');
+  const chart = page.locator('.adaptive-chart').first();
+  await expect(chart).toBeVisible();
+  await chart.locator('.recharts-line-dot').last().click();
+  await expect(chart.locator('.recharts-tooltip-wrapper')).toBeVisible();
+  await chart.getByRole('button', { name: 'View data', exact: true }).click();
+  await expect(chart.getByRole('region', { name: 'Chart values', exact: true })).toContainText('2,000');
+  await page.screenshot({ path: `${evidence}/redesign-analytics-chart-390.png` });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.analytics-desktop-tabs')).toBeVisible();
+  await navigate(page, 'Product List');
+  await expect(page.locator('main table')).toBeVisible();
+  await expect(page.locator('[data-slot="mobile-record"]')).toHaveCount(0);
+  await page.screenshot({ path: `${evidence}/redesign-products-1440.png` });
+  expect(errors).toEqual([]);
+});
+
+test('dashboard compact amounts reveal exact values on touch', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await isolatedSession(page, 'Administrator', 'rich');
+  const amount = page.locator('.dashboard-hero .compact-value');
+  await expect(amount.locator('summary')).toContainText('125.4K');
+  await amount.locator('summary').click();
+  await expect(amount.locator('span')).toContainText('125,400');
+  expect((await overflow(page)).mainOverflow).toBeFalsy();
+});
+
+test('mobile barcode and sales detail actions retain their dialogs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await isolatedSession(page, 'Administrator', true);
+  await navigate(page, 'Product List');
+  await page.locator('.mobile-record-actions summary').first().click();
+  await page.getByRole('button', { name: 'Print Barcode Label', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('MS-000001');
+  await page.keyboard.press('Escape');
+  await navigate(page, 'Sales');
+  await page.locator('.mobile-record-actions summary').first().click();
+  await page.getByRole('button', { name: 'View details', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('Audit Customer With A Long Name');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

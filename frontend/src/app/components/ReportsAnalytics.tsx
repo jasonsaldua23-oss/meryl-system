@@ -1,3 +1,4 @@
+import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
@@ -5,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Badge } from './ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { BarChart3, TrendingUp, Coins, Package, Calendar, Download, FileText, Trophy, Medal, Sparkles, Layers, Tag, UserCheck, CreditCard, Grid, FileSpreadsheet, Search, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight, X, Filter } from 'lucide-react';
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, ReferenceLine, ReferenceDot } from 'recharts';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell, ReferenceLine, ReferenceDot } from "recharts";
 import { toast } from 'sonner';
 import { useProducts, usePromotions, useSales } from '../../lib/hooks';
 import { attributeSaleLine, promotionBoundaryMs, promotionDisplayName, promotionKind } from '../../lib/promotion-rules';
@@ -3069,7 +3070,7 @@ export function ReportsAnalytics() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="reports-page space-y-6">
       {/* Header with Controls */}
       <div className="flex flex-wrap justify-between items-end gap-4">
         <div className="flex flex-wrap items-end gap-2">
@@ -3188,7 +3189,7 @@ export function ReportsAnalytics() {
 
       {/* Key Performance Indicators */}
       {reportType === 'inventory' ? (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="mobile-kpi-grid grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="bg-[#0b0b0f] border-[#24242d]">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
@@ -3239,7 +3240,7 @@ export function ReportsAnalytics() {
           </Card>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="mobile-kpi-grid grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="bg-[#0b0b0f] border-[#24242d]">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">

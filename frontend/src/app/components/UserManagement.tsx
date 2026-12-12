@@ -382,7 +382,7 @@ export function UserManagement() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="mobile-kpi-grid grid grid-cols-1 md:grid-cols-4 gap-4">
         <SummaryCard title="Active Users" value={activeUsers} icon={<Users className="h-8 w-8 text-yellow-400" />} />
         <SummaryCard title="Administrators" value={adminCount} icon={<Shield className="h-8 w-8 text-yellow-400" />} />
         <SummaryCard title="Sales Staff" value={salesCount} icon={<Users className="h-8 w-8 text-yellow-400" />} />

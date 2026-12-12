@@ -1,7 +1,9 @@
+import { CompactValue } from "./CompactValue";
+import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TrendingUp, Package, Coins, Users, AlertCircle, ArrowUpRight, ArrowDownRight, MoreHorizontal } from "lucide-react";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, CartesianGrid, BarChart, Bar, Cell, LabelList, YAxis } from "recharts";
+import { Area, AreaChart, Tooltip, XAxis, CartesianGrid, BarChart, Bar, Cell, LabelList, YAxis } from "recharts";
 import { useCustomers, useProducts, useSales } from "../../lib/hooks";
 import { supabase } from "../../lib/supabase";
 import { parseDbTimestamp } from "../../lib/datetime";
@@ -52,6 +54,7 @@ export function Dashboard() {
     totalRevenue,
     monthRevenue,
     monthRevenueChange,
+    hasRevenueComparison,
     totalStock,
     lowStockCount,
     newCustomersThisMonth,
@@ -190,6 +193,7 @@ export function Dashboard() {
       totalRevenue: revenueAll,
       monthRevenue: revenueCurrentMonth,
       monthRevenueChange: monthChange,
+      hasRevenueComparison: revenuePreviousMonth > 0,
       totalStock: stockTotal,
       lowStockCount: lowStock,
       newCustomersThisMonth: customerNewCount,
@@ -210,7 +214,7 @@ export function Dashboard() {
     {
       title: "Total Revenue",
       value: formatPeso(totalRevenue),
-      change: `${monthRevenueChange >= 0 ? "+" : ""}${monthRevenueChange.toFixed(1)}% vs last month`,
+      change: hasRevenueComparison ? `${monthRevenueChange >= 0 ? "+" : ""}${monthRevenueChange.toFixed(1)}% vs last month` : "No previous-period data",
       icon: Coins,
       trend: monthRevenueChange < 0 ? "down" : "up",
       accent: "red",
@@ -247,22 +251,22 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="relative rounded-3xl overflow-hidden p-8 bg-[#16161C] border border-white/5">
+      <div className="dashboard-hero relative rounded-3xl overflow-hidden p-8 bg-[#16161C] border border-white/5">
         <div className="absolute -right-10 -top-10 w-64 h-64 rounded-full bg-[#FFD60A]/15 blur-3xl" />
         <div className="absolute right-20 bottom-0 w-40 h-40 rounded-full bg-[#E5202A]/10 blur-2xl" />
         <div className="relative grid md:grid-cols-3 gap-6 items-center">
           <div className="md:col-span-2">
             <div className="text-[11px] uppercase tracking-widest text-[#FFD60A]">Net Sales Revenue</div>
-            <div className="mt-2 text-white text-4xl tracking-tight">{formatPeso(totalRevenue)}</div>
-            <div className="flex items-center gap-2 mt-3 text-sm text-white/60">
-              <span className="inline-flex items-center gap-1 bg-[#FFD60A] text-[#1A1A22] px-2 py-0.5 rounded-full text-xs">
+            <div className="dashboard-hero-value mt-2 text-white text-4xl tracking-tight"><CompactValue value={totalRevenue} currency /></div>
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-xs sm:text-sm text-white/60">
+              {hasRevenueComparison ? <><span className="inline-flex items-center gap-1 bg-[#FFD60A] text-[#1A1A22] px-2 py-0.5 rounded-full text-xs">
                 <ArrowUpRight className="w-3 h-3" /> {monthRevenueChange >= 0 ? "+" : ""}
                 {monthRevenueChange.toFixed(1)}%
               </span>
-              vs last month - completed sales only
+              vs last month - completed sales only</> : "No previous-period data"}
             </div>
           </div>
-          <div className="h-24">
+          <div className="dashboard-hero-chart h-24">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueData} margin={{ top: 10, right: 12, left: 12, bottom: 0 }}>
                 <defs>
@@ -278,31 +282,28 @@ export function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="dashboard-metrics grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           const isYellow = stat.accent === "yellow";
           return (
             <div
               key={index}
-              className="group relative rounded-2xl p-5 bg-[#16161C] border border-white/5 hover:border-white/10 transition"
+              className="dashboard-metric group relative rounded-2xl p-5 bg-[#16161C] border border-white/5 hover:border-white/10 transition"
             >
               <div className="flex items-start justify-between">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  className={`dashboard-metric-icon w-10 h-10 rounded-xl flex items-center justify-center ${
                     isYellow ? "bg-[#FFD60A]/15 text-[#FFD60A]" : "bg-[#E5202A]/15 text-[#FF6B72]"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
-                <button className="text-white/30 hover:text-white/70">
-                  <MoreHorizontal className="w-4 h-4" />
-                </button>
               </div>
-              <div className="mt-4 text-xs text-white/50">{stat.title}</div>
-              <div className="mt-1 text-white text-2xl tracking-tight">{stat.value}</div>
+              <div className="dashboard-metric-label mt-4 text-xs text-white/50">{stat.title}</div>
+              <div className="dashboard-metric-value mt-1 text-white text-2xl tracking-tight"><CompactValue value={[totalRevenue, totalStock, customers.length, lowStockCount][index]} currency={index === 0} /></div>
               <div
-                className={`mt-2 inline-flex items-center gap-1 text-xs ${
+                className={`dashboard-metric-change mt-2 inline-flex items-center gap-1 text-xs ${
                   stat.trend === "warning" ? "text-[#FFD60A]" : stat.trend === "down" ? "text-rose-400" : "text-emerald-400"
                 }`}
               >

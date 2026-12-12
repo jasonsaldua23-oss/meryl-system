@@ -3,8 +3,99 @@
 import * as React from "react";
 
 import { cn } from "./utils";
+import { useIsMobile } from "./use-mobile";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+type CellElement = React.ReactElement<{ children?: React.ReactNode; colSpan?: number; onClick?: React.MouseEventHandler; mobileSummary?: React.ReactNode; }>;
+
+function elements(children: React.ReactNode): CellElement[] {
+  return React.Children.toArray(children).flatMap(child => {
+    if (!React.isValidElement(child)) return [];
+    const node = child as CellElement;
+    return node.type === React.Fragment ? elements(node.props.children) : [node];
+  });
+}
+
+function labelText(node: React.ReactNode): string {
+  return React.Children.toArray(node).map(child => {
+    if (typeof child === 'string' || typeof child === 'number') return String(child);
+    return React.isValidElement(child) ? labelText((child.props as { children?: React.ReactNode }).children) : '';
+  }).join(' ').trim();
+}
+
+function labelActions(children: React.ReactNode): React.ReactNode {
+  const mapped = React.Children.map(children, child => {
+    if (!React.isValidElement(child)) return child;
+    const element = child as React.ReactElement<Record<string, any>>;
+    const name = (element.type as { displayName?: string })?.displayName;
+    const icon = elements(element.props.children).find(node => (node.type as { displayName?: string })?.displayName);
+    const iconName = (icon?.type as { displayName?: string } | undefined)?.displayName;
+    const iconLabels: Record<string, string> = { Eye: 'View details', Edit: 'Edit', Trash2: 'Delete', Barcode: 'Barcode label', Printer: 'Print', Download: 'Download', Mail: 'Notify customers', Send: 'Send', Settings: 'Settings', Archive: 'Archive' };
+    const label = element.props.title || element.props['aria-label'] || iconLabels[iconName || ''];
+    if ((element.type === 'button' || name === 'Button') && label && !labelText(element.props.children) && !element.props.asChild) {
+      return React.cloneElement(element, { className: cn(element.props.className, 'mobile-record-action-button'), ...(element.props.title || element.props['aria-label'] ? {} : { 'aria-label': label }) }, element.props.children, <span>{String(label).replace(/^(Edit|Delete) .*/, '$1')}</span>);
+    }
+    return element.props.children ? React.cloneElement(element, {}, labelActions(element.props.children)) : element;
+  });
+  // Radix asChild triggers require one element, rather than an array containing it.
+  return React.isValidElement(children) ? mapped?.[0] : mapped;
+}
+
+function MobileRecords({ children, label }: { children: React.ReactNode; label?: string }) {
+  const sections = elements(children);
+  const heads = sections.filter(section => section.type === TableHeader)
+    .flatMap(section => elements(section.props.children)).flatMap(row => elements(row.props.children));
+  const labels = heads.map(head => labelText(head.props.children));
+  const rows = sections.filter(section => section.type === TableBody || section.type === TableFooter)
+    .flatMap(section => elements(section.props.children));
+  const imageIndex = labels.findIndex(label => /^(photo|image)$/i.test(label));
+  const actionIndexes = labels.map((label, i) => /^(actions?|options|manage)$/i.test(label) ? i : -1).filter(i => i >= 0);
+  const nameIndex = labels.findIndex(label => /^(product( name| & sku)?|brand & shoe model|promotion( name)?|name|customer|invoice #|receipt #|security action)$/i.test(label));
+  const primaryIndex = nameIndex >= 0 ? nameIndex : labels.findIndex((_, i) => i !== imageIndex && !actionIndexes.includes(i));
+  const identifierIndex = labels.findIndex(label => /^(sku|period|timestamp|brand|contact)$/i.test(label));
+  const keyIndexes = labels.map((label, i) => /price|srp|stock|status|amount|total|quantity|qty|revenue|net sales|date|discount|role/i.test(label) ? i : -1)
+    .filter(i => i >= 0 && i !== primaryIndex && !actionIndexes.includes(i)).slice(0, 4);
+  return (
+    <div data-slot="mobile-records" className="mobile-records" aria-label={label || 'Records'}>
+      {heads.filter((_, i) => !labels[i]).map((head, i) => <div key={i} className="mobile-record-selection">{head.props.children}</div>)}
+      {rows.length === 0 && <p className="mobile-record-empty">No records to display.</p>}
+      {rows.map((row, index) => {
+        const cells = elements(row.props.children);
+        if (cells.length === 1 && (cells[0].props.colSpan ?? 1) > 1) {
+          return <div className="mobile-record-empty" key={row.key ?? index}>{cells[0].props.children}</div>;
+        }
+        const remaining = cells.map((_, i) => i).filter(i => i !== imageIndex && i !== primaryIndex && i !== identifierIndex && !keyIndexes.includes(i) && !actionIndexes.includes(i));
+        const field = (i: number) => cells[i] && <div key={i} className="mobile-record-field" onClick={cells[i].props.onClick}>
+          <dt>{labels[i] || 'Selection'}</dt><dd>{cells[i].props.children}</dd>
+        </div>;
+        return (
+          <article data-slot="mobile-record" className="mobile-record" key={row.key ?? index}>
+            <div className="mobile-record-heading">
+              {imageIndex >= 0 && <div className="mobile-record-image">{cells[imageIndex]?.props.children}</div>}
+              <div className="min-w-0 flex-1"><div className="mobile-record-title">{cells[primaryIndex]?.props.children}</div>
+                {identifierIndex >= 0 && identifierIndex !== primaryIndex && <div className="mobile-record-identifier">{cells[identifierIndex]?.props.children}</div>}
+              </div>
+            </div>
+            {row.props.mobileSummary}
+            <dl className="mobile-record-facts">{keyIndexes.map(field)}</dl>
+            {remaining.length > 0 && <details className="mobile-record-details">
+              <summary>View details <span aria-hidden="true">⌄</span></summary>
+              <dl>{remaining.map(field)}</dl>
+            </details>}
+            {actionIndexes.map(i => cells[i] && <details className="mobile-record-actions" key={i}>
+              <summary>Actions <span aria-hidden="true">⋯</span></summary>
+              <div onClick={cells[i].props.onClick}>{labelActions(cells[i].props.children)}</div>
+            </details>)}
+            {row.props.onClick && <button type="button" className="mobile-record-open" onClick={row.props.onClick}>Open record</button>}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function Table({ className, children, mobileLayout = 'cards', ...props }: React.ComponentProps<"table"> & { mobileLayout?: 'cards' | 'table' }) {
+  const mobile = useIsMobile();
+  if (mobile && mobileLayout === 'cards') return <MobileRecords label={props['aria-label']} >{children}</MobileRecords>;
   return (
     <div
       data-slot="table-container"
@@ -14,7 +105,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
-      />
+      >{children}</table>
     </div>
   );
 }
@@ -52,7 +143,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   );
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({ className, mobileSummary: _mobileSummary, ...props }: React.ComponentProps<"tr"> & { mobileSummary?: React.ReactNode }) {
   return (
     <tr
       data-slot="table-row"

@@ -125,7 +125,7 @@ export function InventoryLogPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mobile-kpi-grid grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="rounded-2xl border-zinc-800 bg-zinc-950">
           <CardContent className="flex items-center justify-between p-5">
             <div>

@@ -1,3 +1,4 @@
+import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { useEffect, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";

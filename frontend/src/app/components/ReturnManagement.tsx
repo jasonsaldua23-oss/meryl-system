@@ -1950,7 +1950,7 @@ export function ReturnManagement() {
   return (
     <div className="space-y-4">
       {/* DYNAMIC METRIC KEYCARDS: Dynamically recalculated based on active period & filters (no badges) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Card 1: Completed Replacements */}
         <Card className="bg-[#15151D] border-[#24242F] rounded-2xl">
           <CardContent className="pt-5 pb-5 px-5">

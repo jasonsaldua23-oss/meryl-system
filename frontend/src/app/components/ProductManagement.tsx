@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from "./ResponsiveFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -1083,6 +1084,7 @@ export function ProductManagement({ view, onViewChange }: ProductManagementProps
                 )}
               </div>
 
+              <ResponsiveFilters activeCount={[selectedCategory, selectedBrand, selectedGender, selectedStockStatus].filter(value => value !== "all").length} summary={[selectedCategory, selectedBrand, selectedGender, selectedStockStatus].filter(value => value !== "all").join(" / ")} onReset={() => { setSelectedCategory("all"); setSelectedBrand("all"); setSelectedGender("all"); setSelectedStockStatus("all"); }}>
               {/* Category Filter Dropdown */}
               <div className="w-full xl:w-48 shrink-0">
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -1162,11 +1164,12 @@ export function ProductManagement({ view, onViewChange }: ProductManagementProps
                   </SelectContent>
                 </Select>
               </div>
+              </ResponsiveFilters>
             </div>
 
             {/* Quick-filter Category Pills */}
             {availableCategories.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-thin scrollbar-thumb-zinc-800">
+              <div className="secondary-category-strip flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-thin scrollbar-thumb-zinc-800">
                 <span className="text-zinc-500 font-medium shrink-0 mr-1 text-[11px] uppercase tracking-wider">
                   Category:
                 </span>
@@ -1404,7 +1407,7 @@ function ProductListTable({
         </TableHeader>
         <TableBody>
           {products.map((product) => (
-            <TableRow key={product.product_id} className={`border-[#24242F] hover:bg-white/[0.02] ${product.isArchived ? "opacity-55" : ""}`}>
+            <TableRow key={product.product_id} mobileSummary={<div className="mt-2 space-y-1 text-xs text-zinc-400"><p>{[product.brand, product.color, `Size ${product.size}`].join(' · ')}</p><p className={product.isArchived ? 'text-zinc-400' : product.available_stock > 0 ? 'text-emerald-400' : 'text-amber-300'}>{product.isArchived ? 'Archived' : product.hasInventory ? `${product.available_stock} available · ${product.status}` : 'Stock not configured'}</p></div>} className={`border-[#24242F] hover:bg-white/[0.02] ${product.isArchived ? "opacity-55" : ""}`}>
               <TableCell className="text-center align-middle py-2 px-3">
                 <ProductThumbnail src={product.image_url} alt={product.name} />
               </TableCell>

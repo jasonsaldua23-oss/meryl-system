@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from "./ResponsiveFilters";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
@@ -205,7 +206,7 @@ export function CustomerManagement() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="mobile-kpi-grid grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-red-700 border-red-800">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -262,6 +263,7 @@ export function CustomerManagement() {
                 className="pl-10 bg-red-600 border-red-800 text-yellow-200 placeholder:text-yellow-300/50"
               />
             </div>
+            <ResponsiveFilters activeCount={[statusFilter, genderFilter].filter(value => value !== 'all').length} summary={[statusFilter, genderFilter].filter(value => value !== 'all').join(' · ')} onReset={() => { setStatusFilter('all'); setGenderFilter('all'); }}>
             <div className="w-full sm:w-44 shrink-0">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-full bg-red-600 border-red-800 text-yellow-200 text-sm focus:ring-yellow-400/40">
@@ -286,6 +288,7 @@ export function CustomerManagement() {
                 </SelectContent>
               </Select>
             </div>
+            </ResponsiveFilters>
           </div>
 
           <div className="border border-red-800 rounded-lg overflow-x-auto scrollbar-hide">

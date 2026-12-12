@@ -1,3 +1,5 @@
+import { ResponsivePeriod } from "./ResponsivePeriod";
+import { AdaptiveChart as ResponsiveContainer } from "./AdaptiveChart";
 import { type ComponentType, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "./ui/badge";
@@ -14,7 +16,6 @@ import {
   Legend,
   Pie,
   PieChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -1322,28 +1323,17 @@ export function PredictiveAnalytics() {
   )
     .filter(isEuShoeSize)
     .sort(sortSizeLabels);
-  const sizeCurveRows = Array.from(
-    sizeCurveProducts.reduce((map, product) => {
-      const key = sizeCurveStyleKey(product);
-      const row = map.get(key) ?? {
-        key,
-        productName: product.name,
-        brand: product.brand,
-        category: product.category,
-        color: product.color,
-        gender: product.gender,
-        totalSold: 0,
-        totalStock: 0,
-        sizes: new Map<string, any>(),
-      };
-      const size = String(product.size ?? "N/A");
-      row.totalSold += Number(product.unitsPeriod ?? 0);
-      row.totalStock += Number(product.stock ?? 0);
-      row.sizes.set(size, product);
-      map.set(key, row);
-      return map;
-    }, new Map<string, any>()).values(),
-  )
+  type SizeCurveRow = { key: string; productName: string; brand: string; category: string; color: string; gender: string; totalSold: number; totalStock: number; sizes: Map<string, (typeof sizeCurveProducts)[number]> };
+  const sizeCurveMap = new Map<string, SizeCurveRow>();
+  for (const product of sizeCurveProducts) {
+    const key = sizeCurveStyleKey(product);
+    const row = sizeCurveMap.get(key) ?? { key, productName: product.name, brand: product.brand, category: product.category, color: product.color, gender: product.gender, totalSold: 0, totalStock: 0, sizes: new Map() };
+    row.totalSold += Number(product.unitsPeriod ?? 0);
+    row.totalStock += Number(product.stock ?? 0);
+    row.sizes.set(String(product.size ?? 'N/A'), product);
+    sizeCurveMap.set(key, row);
+  }
+  const sizeCurveRows = Array.from(sizeCurveMap.values())
     .sort((a, b) => b.totalSold - a.totalSold || b.totalStock - a.totalStock)
     .slice(0, 10);
   const maxSizeCurveSold = Math.max(1, ...sizeCurveProducts.map((product) => Number(product.unitsPeriod ?? 0)));
@@ -1357,8 +1347,11 @@ export function PredictiveAnalytics() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-[#2b2b36] bg-[#16161d] p-2">
+    <div className="analytics-page space-y-6">
+      <label className="analytics-mobile-selector text-xs text-zinc-400">Analytics view
+        <select aria-label="Analytics view" value={analyticsView} onChange={(event) => setAnalyticsView(event.target.value as typeof analyticsView)} className="mt-2 w-full min-h-11 rounded-xl border border-white/10 bg-[#1c1c28] px-3 text-sm font-semibold text-white">{filterTabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}</select>
+      </label>
+      <div className="analytics-desktop-tabs rounded-2xl border border-[#2b2b36] bg-[#16161d] p-2">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
           {filterTabs.map((tab) => {
             const Icon = tab.icon;
@@ -1400,23 +1393,7 @@ export function PredictiveAnalytics() {
                 <p className="mt-1 text-sm text-white/55">Completed sales grouped by {revenueTrendOptions.find((option) => option.id === revenueTrendPeriod)?.label.toLowerCase()} period.</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {revenueTrendOptions.map((option) => {
-                  const active = revenueTrendPeriod === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setRevenueTrendPeriod(option.id)}
-                      className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                        active
-                          ? "bg-yellow-400 text-red-950"
-                          : "border border-[#2b2b36] bg-white/[0.03] text-white/70 hover:border-yellow-400/50 hover:text-yellow-200"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+                <ResponsivePeriod<RevenueTrendPeriod> value={revenueTrendPeriod} onChange={setRevenueTrendPeriod} options={revenueTrendOptions} label="Revenue period" />
               </div>
             </div>
           </CardHeader>
@@ -1516,23 +1493,7 @@ export function PredictiveAnalytics() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {revenueTrendOptions.map((option) => {
-                  const active = salesForecastPeriod === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setSalesForecastPeriod(option.id)}
-                      className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                        active
-                          ? "bg-yellow-400 text-red-950"
-                          : "border border-[#2b2b36] bg-white/[0.03] text-white/70 hover:border-yellow-400/50 hover:text-yellow-200"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+                <ResponsivePeriod<RevenueTrendPeriod> value={salesForecastPeriod} onChange={setSalesForecastPeriod} options={revenueTrendOptions} label="Forecast period" />
               </div>
             </div>
           </CardHeader>
@@ -1883,34 +1844,7 @@ export function PredictiveAnalytics() {
                 <RefreshCw className={`h-3.5 w-3.5 ${isRefreshingSnapshots ? "animate-spin" : ""}`} />
                 {isRefreshingSnapshots ? "Refreshing..." : "Refresh Analytics"}
               </button>
-              {revenueTrendOptions.map((option) => {
-                const active = productAnalyticsPeriod === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setProductAnalyticsPeriod(option.id)}
-                    className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      active
-                        ? "bg-yellow-400 text-red-950"
-                        : "border border-[#2b2b36] bg-white/[0.03] text-white/70 hover:border-yellow-400/50 hover:text-yellow-200"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setProductAnalyticsPeriod("custom")}
-                className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                  productAnalyticsPeriod === "custom"
-                    ? "bg-yellow-400 text-red-950"
-                    : "border border-[#2b2b36] bg-white/[0.03] text-white/70 hover:border-yellow-400/50 hover:text-yellow-200"
-                }`}
-              >
-                Custom Range
-              </button>
+              <ResponsivePeriod<ProductAnalyticsPeriod> value={productAnalyticsPeriod} onChange={setProductAnalyticsPeriod} options={[...revenueTrendOptions, { id: "custom", label: "Custom range" }]} label="Product period" />
             </div>
           </div>
           {productAnalyticsPeriod === "custom" ? (
@@ -1995,8 +1929,19 @@ export function PredictiveAnalytics() {
                   <Badge className="bg-yellow-400 text-red-950">{sizeCurveRows.length} styles</Badge>
                 </div>
               </div>
+              {sizeCurveRows.length > 0 && <div className="md:hidden space-y-3" aria-label="Size availability by style">
+                {sizeCurveRows.map(row => <details key={row.key} className="rounded-xl border border-[#30303d] bg-[#15151d] p-3">
+                  <summary className="cursor-pointer list-none text-sm font-semibold text-white"><span className="block">{row.productName}</span><span className="mt-1 block text-xs font-normal text-zinc-400">{row.totalStock} available · {row.totalSold} sold · View sizes ⌄</span></summary>
+                  <p className="mt-3 text-xs text-zinc-400">{[row.brand, row.color, row.gender].filter(Boolean).join(' / ')}</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2">{Array.from(row.sizes.entries()).sort(([a], [b]) => sortSizeLabels(a, b)).map(([size, product]) => {
+                    const stock = Number(product.stock ?? 0), sold = Number(product.unitsPeriod ?? 0);
+                    const defects = defectiveReplacementsByProduct.get(product.id)?.count ?? 0;
+                    return <div key={size} className="rounded-lg border border-white/10 p-2 text-center"><p className="text-xs font-semibold text-yellow-300">EU {size}</p><span className="mx-auto my-2 flex size-9 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: salesVelocityColor(sold, maxSizeCurveSold) }}>{stock}</span><p className="text-[10px] text-zinc-300">{sold} sold</p>{defects > 0 && <p className="text-[10px] text-amber-300">{defects} replaced</p>}</div>;
+                  })}</div>
+                </details>)}
+              </div>}
               {sizeCurveRows.length ? (
-                <div className="overflow-x-auto rounded-xl border border-[#24242f] bg-[#15151d]">
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#24242f] bg-[#15151d]">
                   <div
                     className="grid w-full min-w-max items-stretch"
                     style={{ gridTemplateColumns: `minmax(180px,1.35fr) repeat(${sizeCurveSizes.length}, minmax(76px,1fr)) minmax(84px,0.6fr) minmax(84px,0.6fr)` }}
@@ -2400,23 +2345,7 @@ export function PredictiveAnalytics() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {customerPeriodOptions.map((option) => {
-                  const active = customerAnalyticsPeriod === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setCustomerAnalyticsPeriod(option.id)}
-                      className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                        active
-                          ? "bg-yellow-400 text-red-950"
-                          : "border border-[#2b2b36] bg-white/[0.03] text-white/70 hover:border-yellow-400/50 hover:text-yellow-200"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+                <ResponsivePeriod<RevenueTrendPeriod> value={customerAnalyticsPeriod} onChange={setCustomerAnalyticsPeriod} options={customerPeriodOptions} label="Department period" />
                 <Badge className="bg-yellow-400 text-red-950">{analytics.genderRows.length} departments</Badge>
               </div>
             </div>

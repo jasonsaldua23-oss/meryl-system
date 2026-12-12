@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from "./ResponsiveFilters";
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
@@ -1366,7 +1367,7 @@ export function PromotionManagement() {
   return (
     <div className="space-y-6">
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="mobile-kpi-grid grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-[#15151D] border-[#24242F]">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -1515,204 +1516,37 @@ export function PromotionManagement() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
-          {/* FILTER CONTROLS BAR: Search, Status Tabs, Date Presets (Daily, Weekly, Monthly, Quarterly, Annually), and Custom Date Pickers */}
-          <div className="space-y-3 bg-[#12121A] p-3.5 rounded-xl border border-[#24242F]">
-            <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-              {/* Search Bar */}
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-yellow-400 pointer-events-none" />
-                <Input
-                  placeholder="Search by promo name, products, discount type..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-[#181824] border-[#282836] text-white placeholder:text-zinc-500 text-sm focus-visible:ring-yellow-400/40 rounded-xl"
-                />
-              </div>
-
-              {/* Status Tabs */}
-              <div className="flex items-center gap-1 bg-[#181824] p-1 rounded-xl border border-[#282836] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('all')}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    statusFilter === 'all'
-                      ? 'bg-yellow-400 text-black shadow font-bold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  All ({promotions.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('active')}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    statusFilter === 'active'
-                      ? 'bg-yellow-400 text-black shadow font-bold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Active ({activePromotions + upcomingPromotions})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('ended')}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                    statusFilter === 'ended'
-                      ? 'bg-yellow-400 text-black shadow font-bold'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  Ended ({endedPromotions})
-                </button>
-              </div>
-
-              {/* Date Range Presets: All, Daily, Weekly, Monthly, Quarterly, Annually */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-[#181824] border border-[#282836] text-xs flex-wrap">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("all")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "all"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    All Dates
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("daily")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "daily"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Daily
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("weekly")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "weekly"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Weekly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("monthly")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "monthly"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Monthly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("quarterly")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "quarterly"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Quarterly
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => applyDatePreset("annually")}
-                    className={`h-7 px-2.5 text-xs rounded-md transition-all ${
-                      datePreset === "annually"
-                        ? "bg-yellow-400 text-black font-bold"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    Annually
-                  </Button>
-                </div>
-
-                {hasActiveFilters && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={handleResetFilters}
-                    className="h-7 px-2 text-xs text-yellow-400 hover:text-yellow-300 hover:bg-yellow-400/10 flex items-center gap-1 rounded-md"
-                    title="Reset all filters"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Reset</span>
-                  </Button>
-                )}
-              </div>
+          <div className="space-y-3 rounded-xl border border-[#24242F] bg-[#12121A] p-3.5">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-yellow-400" />
+              <Input aria-label="Search promotions" placeholder="Search campaigns..." value={searchTerm} onChange={event => setSearchTerm(event.target.value)} className="pl-10 bg-[#181824] border-[#282836] text-white" />
             </div>
-
-            {/* Custom Date Pickers Sub-Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#24242F] text-xs text-zinc-300">
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-1.5 font-medium text-yellow-400">
-                  <Calendar className="w-4 h-4 text-yellow-400" />
-                  <span>Custom Date Range:</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-zinc-400">From</span>
-                  <Input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => handleCustomDateChange("start", e.target.value)}
-                    className="h-8 w-36 bg-[#181824] border-[#282836] text-white text-xs px-2.5 rounded-lg cursor-pointer [color-scheme:dark]"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-zinc-400">To</span>
-                  <Input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => handleCustomDateChange("end", e.target.value)}
-                    className="h-8 w-36 bg-[#181824] border-[#282836] text-white text-xs px-2.5 rounded-lg cursor-pointer [color-scheme:dark]"
-                  />
-                </div>
-
-                {/* Promo Type Filter */}
-                <div className="flex items-center gap-1.5 sm:ml-2">
-                  <Filter className="w-3.5 h-3.5 text-yellow-400" />
-                  <Select value={selectedTypeFilter} onValueChange={setSelectedTypeFilter}>
-                    <SelectTrigger className="h-8 w-36 bg-[#181824] border-[#282836] text-yellow-100 text-xs rounded-lg">
-                      <SelectValue placeholder="All Types" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#15151d] border-[#282836] text-yellow-100 text-xs">
-                      <SelectItem value="all">All Promo Types</SelectItem>
-                      <SelectItem value="Percentage">Percentage</SelectItem>
-                      <SelectItem value="Fixed Amount">Fixed Amount</SelectItem>
-                      <SelectItem value="BOGO">BOGO (Buy 1 Get 1)</SelectItem>
-                      <SelectItem value="Bundle">Bundle</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+            <ResponsiveFilters activeCount={[statusFilter !== 'all', datePreset !== 'all', selectedTypeFilter !== 'all'].filter(Boolean).length} summary={[
+              statusFilter !== 'all' ? statusFilter : '', datePreset === 'custom' ? [startDate, endDate].filter(Boolean).join(' to ') : datePreset !== 'all' ? datePreset : '', selectedTypeFilter !== 'all' ? selectedTypeFilter : '',
+            ].filter(Boolean).join(' / ')} onReset={handleResetFilters}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="grid gap-2 text-xs text-zinc-400">Status
+                  <select aria-label="Promotion status" value={statusFilter} onChange={event => setStatusFilter(event.target.value as typeof statusFilter)} className="min-h-11 w-full rounded-xl border border-[#282836] bg-[#181824] px-3 text-sm text-white">
+                    <option value="all">All ({promotions.length})</option><option value="active">Active ({activePromotions + upcomingPromotions})</option><option value="ended">Ended ({endedPromotions})</option>
+                  </select>
+                </label>
+                <label className="grid gap-2 text-xs text-zinc-400">Period
+                  <select aria-label="Promotion period" value={datePreset} onChange={event => event.target.value === 'custom' ? setDatePreset('custom') : applyDatePreset(event.target.value as Exclude<typeof datePreset, 'custom'>)} className="min-h-11 w-full rounded-xl border border-[#282836] bg-[#181824] px-3 text-sm text-white">
+                    <option value="all">All dates</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annually">Annually</option><option value="custom">Custom range</option>
+                  </select>
+                </label>
+                <label className="grid gap-2 text-xs text-zinc-400">Promotion type
+                  <select aria-label="Promotion type" value={selectedTypeFilter} onChange={event => setSelectedTypeFilter(event.target.value)} className="min-h-11 w-full rounded-xl border border-[#282836] bg-[#181824] px-3 text-sm text-white">
+                    <option value="all">All types</option><option value="Percentage">Percentage</option><option value="Fixed Amount">Fixed amount</option><option value="BOGO">Buy 1 Get 1</option><option value="Bundle">Bundle</option>
+                  </select>
+                </label>
               </div>
-
-              <div className="text-xs text-zinc-400">
-                Showing <strong className="text-yellow-400">{displayedPromotions.length}</strong> of {promotions.length} campaigns
-              </div>
-            </div>
+              {datePreset === 'custom' && <div className="mobile-date-fields grid sm:grid-cols-2 gap-3 mt-3">
+                <label className="grid gap-2 text-xs text-zinc-400">From<Input aria-label="Promotion start date" type="date" value={startDate} max={endDate || undefined} onChange={event => handleCustomDateChange('start', event.target.value)} className="min-h-11 w-full bg-[#181824] border-[#282836] text-white [color-scheme:dark]" /></label>
+                <label className="grid gap-2 text-xs text-zinc-400">To<Input aria-label="Promotion end date" type="date" value={endDate} min={startDate || undefined} onChange={event => handleCustomDateChange('end', event.target.value)} className="min-h-11 w-full bg-[#181824] border-[#282836] text-white [color-scheme:dark]" /></label>
+              </div>}
+            </ResponsiveFilters>
+            <p className="text-xs text-zinc-400">Showing <strong className="text-yellow-400">{displayedPromotions.length}</strong> of {promotions.length} campaigns</p>
           </div>
 
           <div className="border border-[#24242F] rounded-xl overflow-x-auto bg-[#111118]">

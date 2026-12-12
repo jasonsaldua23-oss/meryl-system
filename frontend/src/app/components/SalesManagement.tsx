@@ -1,3 +1,4 @@
+import { ResponsiveFilters } from "./ResponsiveFilters";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "./ui/badge";
@@ -518,7 +519,7 @@ export function SalesManagement() {
   return (
     <div className="space-y-4">
       {/* DYNAMIC METRIC KEYCARDS: Dynamically recalculated based on active period & filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Card 1: Sales */}
         <Card className="bg-[#15151D] border-[#24242F] rounded-2xl">
           <CardContent className="pt-5 pb-5 px-5">
@@ -618,7 +619,6 @@ export function SalesManagement() {
         <CardContent className="space-y-4 pt-4">
           {/* FILTER CONTROLS BAR: Search, Cashier Filter, Replacement Filter, Date Range Presets & Pickers */}
           <div className="space-y-3 bg-[#12121A] p-3.5 rounded-xl border border-[#24242F]">
-            <div className="flex flex-col xl:flex-row xl:flex-wrap items-stretch xl:items-center justify-between gap-3">
               {/* Box 1: Search Bar */}
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-yellow-400 pointer-events-none" />
@@ -630,6 +630,9 @@ export function SalesManagement() {
                 />
               </div>
 
+
+            <ResponsiveFilters activeCount={[selectedCashier !== 'all', replacementFilter !== 'all', paymentMethodFilter !== 'all', statusFilter !== 'all', datePreset !== 'all'].filter(Boolean).length} summary={[selectedCashier !== 'all' ? 'Cashier selected' : '', replacementFilter !== 'all' ? replacementFilter : '', paymentMethodFilter !== 'all' ? paymentMethodFilter : '', statusFilter !== 'all' ? statusFilter : '', datePreset !== 'all' ? datePreset : ''].filter(Boolean).join(' / ')} onReset={handleResetFilters}>
+              <div className="flex flex-col xl:flex-row xl:flex-wrap gap-3">
               {/* Box 2: Cashier & Staff Dropdown Filter */}
               <div className="w-full xl:w-56 shrink-0">
                 <Select value={selectedCashier} onValueChange={setSelectedCashier}>
@@ -793,8 +796,8 @@ export function SalesManagement() {
                   </Button>
                 )}
               </div>
-            </div>
 
+              </div>
             {/* Custom Date Pickers Sub-Row */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#24242F] text-xs text-zinc-300">
               <div className="flex items-center gap-3 flex-wrap">
@@ -826,6 +829,9 @@ export function SalesManagement() {
                 Showing <strong className="text-yellow-400">{filteredSales.length}</strong> of {visibleSales.length} sales
               </div>
             </div>
+
+            </ResponsiveFilters>
+            <p className="text-xs text-zinc-400">{filteredSales.length} of {visibleSales.length} sales</p>
           </div>
 
           <div className="border border-[#24242F] rounded-xl overflow-x-auto bg-[#121218]">
