@@ -210,7 +210,7 @@ export function InventoryLogPage() {
 
         <CardContent>
           <div className="overflow-hidden rounded-2xl border border-zinc-800">
-            <Table className="table-fixed">
+            <Table className="min-w-[720px] table-fixed">
               <TableHeader>
                 <TableRow className="border-zinc-800 bg-zinc-900 hover:bg-zinc-900">
                   <TableHead className="w-[18%] text-center text-yellow-300">Date</TableHead>

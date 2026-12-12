@@ -351,6 +351,7 @@ export function CustomerManagement() {
                         <Dialog open={editingCustomerId === customer.customer_id} onOpenChange={(open) => !open && setEditingCustomerId(null)}>
                           <DialogTrigger asChild>
                             <Button
+                              aria-label={`Edit ${customer.name}`}
                               size="sm"
                               variant="ghost"
                               className="text-yellow-400 hover:text-yellow-300 hover:bg-red-600"
@@ -372,6 +373,7 @@ export function CustomerManagement() {
                           </DialogContent>
                         </Dialog>
                         <Button
+                          aria-label={`Delete ${customer.name}`}
                           size="sm"
                           variant="ghost"
                           className="text-yellow-400 hover:text-yellow-300 hover:bg-red-600"

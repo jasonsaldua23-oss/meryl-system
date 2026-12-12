@@ -1,3 +1,4 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { useAuth } from "../../lib/auth-context";
 import { Button } from "./ui/button";
@@ -16,6 +17,7 @@ export function ScreenLockModal() {
 
   const handleUnlock = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isUnlocking) return;
     if (!password.trim()) {
       setErrorMsg("Please enter your password to unlock.");
       return;
@@ -43,8 +45,16 @@ export function ScreenLockModal() {
   const initial = user.name?.charAt(0).toUpperCase() || "U";
 
   return (
-    <div data-lock-screen="true" className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-md rounded-2xl border border-[#2a2c3a] bg-[#13131c] p-6 text-center shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+    <DialogPrimitive.Root open modal>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[99998] bg-black/85 backdrop-blur-md" />
+        <DialogPrimitive.Content
+          data-lock-screen="true"
+          aria-describedby={undefined}
+          onEscapeKeyDown={(event) => event.preventDefault()}
+          onPointerDownOutside={(event) => event.preventDefault()}
+          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[99999] w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[#2a2c3a] bg-[#13131c] p-6 text-center shadow-2xl space-y-5"
+        >
         {/* Lock Icon */}
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-yellow-400/30 bg-yellow-400/10 text-yellow-400 shadow-inner">
           <Lock className="h-8 w-8" />
@@ -52,7 +62,7 @@ export function ScreenLockModal() {
 
         {/* Headings */}
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-white tracking-tight">Terminal Locked</h2>
+          <DialogPrimitive.Title className="text-xl font-bold text-white tracking-tight">Terminal Locked</DialogPrimitive.Title>
           <p className="text-xs text-yellow-200/60">
             Session paused due to inactivity to protect terminal security.
           </p>
@@ -124,7 +134,8 @@ export function ScreenLockModal() {
             Switch Account / Sign Out
           </button>
         </div>
-      </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { useEffect, useState } from "react";
 import { useAuth, type AuthUser } from "../../lib/auth-context";
 import { Button } from "./ui/button";
@@ -91,6 +92,7 @@ export function PortalPasswordResetModal({
 
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isSending) return;
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes("@")) {
       setErrorMessage("Please enter a valid email address.");
@@ -176,21 +178,9 @@ export function PortalPasswordResetModal({
   const initial = (effectiveUser?.name || effectiveUser?.username || "U").charAt(0).toUpperCase();
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      data-slot="dialog-content"
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200"
-    >
-      <div className="w-full max-w-md rounded-2xl border border-[#2c2c3d] bg-[#14141d] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 text-white relative">
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition"
-        >
-          <X className="w-4 h-4" />
-        </button>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent aria-describedby={undefined} className="max-w-md rounded-2xl border border-[#2c2c3d] bg-[#14141d] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 text-white relative">
+
 
         {/* Top Header */}
         <div className="flex items-center gap-3">
@@ -198,7 +188,7 @@ export function PortalPasswordResetModal({
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white leading-tight">Reset Password</h2>
+            <DialogTitle className="text-lg font-bold text-white leading-tight pr-6">Reset Password</DialogTitle>
             <p className="text-xs text-yellow-200/60">Secure portal password update via Email OTP</p>
           </div>
         </div>
@@ -480,8 +470,8 @@ export function PortalPasswordResetModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -1,3 +1,4 @@
+import { PortalNavigation } from './PortalNavigation';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Dashboard } from './Dashboard';
@@ -198,9 +199,9 @@ export function AdminLayout() {
   const activeLabel = navItems.find(item => item.id === activeView)?.label;
 
   return (
-    <div className="flex h-screen bg-[#0E0E12] text-white p-3 gap-3">
+    <div className="portal-shell bg-[#0E0E12] text-white">
       {/* Sidebar */}
-      <aside className="w-64 bg-[#16161C] flex flex-col rounded-2xl border border-white/5 overflow-hidden">
+      <PortalNavigation>
         <div className="px-5 pt-5 pb-4 flex items-center gap-3">
           <BrandLogo size="md" />
           <div>
@@ -277,11 +278,11 @@ export function AdminLayout() {
             </div>
           </div>
         </div>
-      </aside>
+      </PortalNavigation>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-[#16161C] rounded-2xl border border-white/5">
-        <header className="px-8 py-5 flex items-center justify-between border-b border-white/5">
+      <div className="portal-panel">
+        <header className="portal-header px-8 py-5 flex items-center justify-between border-b border-white/5">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-white/40">Overview</div>
             <h2 className="text-white mt-0.5">{activeLabel}</h2>
@@ -310,7 +311,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0E0E12]">
+        <main className="portal-main flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0E0E12]">
           <Suspense fallback={<div className="text-sm text-white/60">Loading module...</div>}>
             {renderContent()}
           </Suspense>

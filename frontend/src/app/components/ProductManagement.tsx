@@ -992,14 +992,14 @@ export function ProductManagement({ view, onViewChange }: ProductManagementProps
       ) : (
         <Card className="bg-[#15151D] border-[#24242F]">
           <CardHeader>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-3">
               <CardTitle className="text-yellow-300 flex items-center gap-2">
                 {activeTab === "list" ? <Package className="w-5 h-5 text-yellow-400" /> : <Warehouse className="w-5 h-5 text-yellow-400" />}
                 {activeTab === "list"
                   ? showArchived ? "Archived Products" : "Product List / Master Data"
                   : "Sellable Inventory"}
               </CardTitle>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge className="bg-yellow-400 text-black font-semibold">{filteredProducts.length} records</Badge>
                 {activeTab === "list" && (
                   <Button

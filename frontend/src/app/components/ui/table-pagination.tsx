@@ -27,6 +27,10 @@ export function TablePagination({
 
   const startRecord = totalItems > 0 ? (safePage - 1) * pageSize + 1 : 0;
   const endRecord = Math.min(safePage * pageSize, totalItems);
+  const visiblePages = totalPages <= 7
+    ? Array.from({ length: totalPages }, (_, i) => i + 1)
+    : [...new Set([1, safePage - 1, safePage, safePage + 1, totalPages])]
+        .filter(page => page >= 1 && page <= totalPages).sort((a, b) => a - b);
 
   return (
     <div
@@ -38,6 +42,7 @@ export function TablePagination({
           <div className="flex items-center gap-2">
             <span className="text-zinc-400">Show:</span>
             <select
+              aria-label="Records per page"
               value={pageSize}
               onChange={(e) => {
                 onPageSizeChange(Number(e.target.value));
@@ -62,7 +67,7 @@ export function TablePagination({
 
       {/* Right: Page Navigation Prev / Page Numbers / Next */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+        <div role="navigation" aria-label="Table pages" className="flex flex-wrap justify-center items-center gap-1.5 max-w-full sm:self-auto">
           <button
             type="button"
             onClick={() => onPageChange(Math.max(1, safePage - 1))}
@@ -73,13 +78,8 @@ export function TablePagination({
             <span>Prev</span>
           </button>
 
-          <div className="flex items-center gap-1">
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
-              .filter((page) => {
-                if (totalPages <= 7) return true;
-                if (page === 1 || page === totalPages) return true;
-                return Math.abs(page - safePage) <= 1;
-              })
+          <div className="flex flex-wrap justify-center items-center gap-1">
+            {visiblePages
               .map((page, idx, arr) => {
                 const prev = arr[idx - 1];
                 const hasGap = prev && page - prev > 1;
@@ -88,6 +88,8 @@ export function TablePagination({
                     {hasGap && <span className="px-1 text-xs text-white/30">...</span>}
                     <button
                       type="button"
+                      aria-label={`Page ${page}`}
+                      aria-current={safePage === page ? 'page' : undefined}
                       onClick={() => onPageChange(page)}
                       className={`h-8 min-w-[32px] rounded-lg px-2 text-xs font-semibold transition ${
                         safePage === page

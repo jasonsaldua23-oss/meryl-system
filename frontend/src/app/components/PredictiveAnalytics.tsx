@@ -535,7 +535,7 @@ export function PredictiveAnalytics() {
         const product = getOne(detail.product) ?? productMap.get(String(detail.product_id ?? ""));
         const id = String(detail.product_id ?? product?.product_id ?? "");
         const qty = Number(detail.quantity ?? 0);
-        const revenue = Number(detail.subtotal ?? detail.price * qty ?? 0);
+        const revenue = Number(detail.subtotal ?? (detail.price ?? 0) * qty);
         const category = getCategory(product);
         const brand = String(product?.brand ?? "N/A");
         const size = String(product?.size ?? "N/A");

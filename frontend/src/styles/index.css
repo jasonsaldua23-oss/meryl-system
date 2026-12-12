@@ -2,3 +2,5 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './print.css';
+
+@import './responsive.css';

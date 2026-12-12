@@ -618,7 +618,7 @@ export function SalesManagement() {
         <CardContent className="space-y-4 pt-4">
           {/* FILTER CONTROLS BAR: Search, Cashier Filter, Replacement Filter, Date Range Presets & Pickers */}
           <div className="space-y-3 bg-[#12121A] p-3.5 rounded-xl border border-[#24242F]">
-            <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+            <div className="flex flex-col xl:flex-row xl:flex-wrap items-stretch xl:items-center justify-between gap-3">
               {/* Box 1: Search Bar */}
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-yellow-400 pointer-events-none" />

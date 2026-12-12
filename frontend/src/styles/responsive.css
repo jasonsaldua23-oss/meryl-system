@@ -1,0 +1,40 @@
+/* Portal sizing is shared by all roles; wide tables scroll in their own container. */
+.portal-shell { position: relative; display: flex; height: 100vh; height: 100dvh; gap: .75rem; padding: .75rem; overflow: clip; }
+.portal-sidebar { width: 16rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; background: #16161c; border: 1px solid rgb(255 255 255 / .05); border-radius: 1rem; overflow: hidden; }
+.portal-sidebar nav { flex: 1; min-height: 0; overflow-y: auto; }
+.portal-sidebar nav button { min-height: 44px; }
+.portal-panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #16161c; border: 1px solid rgb(255 255 255 / .05); border-radius: 1rem; }
+.portal-header { flex-shrink: 0; min-width: 0; gap: .5rem; }
+.portal-main { min-height: 0; min-width: 0; }
+.portal-main :where(.grid > *, [data-slot="card"]) { min-width: 0; }
+[data-slot="table-container"] { max-width: 100%; overscroll-behavior-x: contain; }
+.portal-menu-button { position: absolute; top: 1.25rem; left: 1rem; z-index: 10; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .15); border-radius: .75rem; background: #1d1d25; }
+[data-slot="sheet-content"].portal-mobile-navigation { width: min(20rem, calc(100vw - 2rem)); max-width: none; padding: 0; gap: 0; height: 100dvh; }
+.portal-mobile-navigation .portal-sidebar { width: 100%; height: 100%; border-radius: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+/* Keep custom dialog widths inside the screen, including dialogs with explicit max widths. */
+@media screen {
+  [data-slot="dialog-content"], [data-slot="alert-dialog-content"] { width: min(100% - 1rem, var(--dialog-width, 100%)); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior-y: contain; }
+  [data-slot="dialog-content"] > *, [data-slot="alert-dialog-content"] > * { min-width: 0; }
+}
+@media (max-width: 1023px) {
+  .portal-shell { padding: .5rem; padding-top: max(.5rem, env(safe-area-inset-top)); padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  .portal-header { padding: 1rem .75rem 1rem 3.75rem; min-height: 76px; }
+  .portal-header > div:first-child { min-width: 0; }
+  .portal-header h2 { overflow-wrap: anywhere; }
+  .portal-header > div:last-child { gap: .25rem; flex-shrink: 0; }
+  .portal-header > div:last-child > button span { display: none; }
+  .portal-header > div:last-child > button { min-height: 44px; padding-right: .25rem; }
+  .portal-main { padding: 1rem; }
+}
+@media (max-width: 479px) {
+  .portal-main { padding: .75rem; }
+  [data-slot="dialog-content"], [data-slot="alert-dialog-content"] { padding: 1rem; }
+  [data-slot="dialog-title"] { padding-right: 1.5rem; overflow-wrap: anywhere; }
+}
+@media (pointer: coarse) {
+  :where(button, [role="combobox"], select, input:not([type="checkbox"]):not([type="radio"])) { min-height: 44px; }
+  :where(input, textarea, select) { font-size: max(1rem, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

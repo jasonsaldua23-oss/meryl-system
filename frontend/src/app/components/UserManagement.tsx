@@ -629,7 +629,7 @@ function UserForm({ formData, setFormData, requirePassword = false }: {
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="role" className="text-yellow-300">Role</Label>
           <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value as AppRole, staff_code: formData.staff_code ? generateStaffCode(value as AppRole) : '' })}>

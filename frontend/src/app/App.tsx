@@ -43,6 +43,9 @@ function isReactManaged(node: Element) {
 
 function unlockStuckUi() {
   if (typeof document === 'undefined') return;
+  // Live dialogs own these locks. Clearing them makes the background interactive
+  // and scrollable while a drawer or form is still open.
+  if (hasVisibleModal()) return;
 
   if (!hasVisibleModal()) {
     const overlaySelector = [

@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/auth-context";
 import { supabase } from "../../lib/supabase";
@@ -253,7 +254,7 @@ export function PortalProfileSettingsModal({
   // Save Profile Changes
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser) return;
+    if (!currentUser || isSavingProfile) return;
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim().toLowerCase();
@@ -386,6 +387,7 @@ export function PortalProfileSettingsModal({
   // Password Reset OTP Handler
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isSendingOtp) return;
     const cleanEmail = resetEmail.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes("@")) {
       setSecurityError("Please enter a valid email address.");
@@ -468,20 +470,9 @@ export function PortalProfileSettingsModal({
   const userInitial = (name || currentUser?.name || currentUser?.username || "U").charAt(0).toUpperCase();
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200"
-    >
-      <div className="w-full max-w-lg rounded-2xl border border-[#2c2c3d] bg-[#14141d] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 text-white relative max-h-[92vh] overflow-y-auto">
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition"
-        >
-          <X className="w-4 h-4" />
-        </button>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent aria-describedby={undefined} className="max-w-lg rounded-2xl border border-[#2c2c3d] bg-[#14141d] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 text-white overflow-y-auto">
+
 
         {/* Header */}
         <div className="flex items-center gap-3">
@@ -489,7 +480,7 @@ export function PortalProfileSettingsModal({
             <User className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white leading-tight">Account & Personalization</h2>
+            <DialogTitle className="text-lg font-bold text-white leading-tight pr-6">Account & Personalization</DialogTitle>
             <p className="text-xs text-yellow-200/60">Customize your portal profile and security settings</p>
           </div>
         </div>
@@ -989,8 +980,8 @@ export function PortalProfileSettingsModal({
             )}
           </div>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

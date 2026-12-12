@@ -415,7 +415,7 @@ export function CameraBarcodeScannerModal({
           {/* Aiming Reticle Overlay */}
           {!cameraLoading && !scanError && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div className="w-[260px] h-[100px] rounded-lg border-2 border-yellow-400/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] relative flex items-center justify-center">
+              <div className="w-full max-w-[260px] h-[100px] rounded-lg border-2 border-yellow-400/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] relative flex items-center justify-center">
                 <div className="w-full h-[1.5px] bg-red-500/80 animate-pulse" />
               </div>
               <span className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-yellow-300 bg-black/70 px-2.5 py-0.5 rounded-full">
@@ -459,7 +459,7 @@ export function CameraBarcodeScannerModal({
                 : <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />}
               <div className="min-w-0 break-words">
                 <p className="font-semibold">
-                  {lastResult.added ? `Added ${lastResult.quantity} × ${lastResult.name}` : lastResult.message}
+                  {lastResult.added === true ? `Added ${lastResult.quantity} × ${lastResult.name}` : lastResult.message}
                 </p>
                 <p className="mt-0.5 font-mono">{lastResult.sku}</p>
               </div>

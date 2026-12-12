@@ -1425,11 +1425,11 @@ export function PromotionManagement() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {visibleProductRecommendations.map((rec) => (
               <div key={rec.id} className="rounded-xl border border-[#2B2B38] bg-[#1A1A24] p-3 hover:border-yellow-400/30 transition">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-col sm:flex-row items-start justify-between gap-3">
                   <div>
                     <p className="text-white font-semibold">{rec.title}</p>
                     <p className="text-zinc-400 text-xs mt-1">{rec.rationale}</p>
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex flex-wrap gap-2 mt-2">
                       <Badge className="bg-yellow-400 text-black font-semibold">{rec.discount_type}</Badge>
                       <Badge className="bg-[#242432] text-yellow-300 border border-zinc-700 font-semibold">
                         {rec.discount_type === 'Percentage'

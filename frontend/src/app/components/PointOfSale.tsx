@@ -999,7 +999,7 @@ export function PointOfSale() {
       return { added: false as const, message };
     };
     if (!raw) {
-      if (!fromCamera) skuInputRef.current?.focus();
+      if (!fromCamera) skuInputRef.current?.focus({ preventScroll: true });
       return reject("Please scan a barcode or enter a SKU.");
     }
 
@@ -1029,7 +1029,7 @@ export function PointOfSale() {
     }
 
     const result = addVariantToCart(match, 1, !fromCamera);
-    if (!result.added) {
+    if (result.added === false) {
       if (!fromCamera) skuInputRef.current?.select();
       return result;
     }
@@ -1037,7 +1037,7 @@ export function PointOfSale() {
       setSkuInput("");
       // Keep focus on input for fast rapid scanning (USB scanner or keyboard)
       setTimeout(() => {
-        skuInputRef.current?.focus();
+        skuInputRef.current?.focus({ preventScroll: true });
       }, 50);
     }
     return {
@@ -1062,7 +1062,7 @@ export function PointOfSale() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      skuInputRef.current?.focus();
+      skuInputRef.current?.focus({ preventScroll: true });
     }, 100);
     return () => clearTimeout(timer);
   }, []);
@@ -1575,7 +1575,7 @@ function formatReceiptNumber(salesId?: string) {
                 setModalCategoryFilter("All");
               }}
             >
-              <DialogContent className="bg-[#14141e] border-[#2d2d3d] text-yellow-100 !w-[96vw] !max-w-[1360px] max-h-[92vh] overflow-hidden p-0 shadow-2xl rounded-2xl top-[46%]">
+              <DialogContent className="bg-[#14141e] border-[#2d2d3d] text-yellow-100 !w-[96vw] !max-w-[1360px] max-h-[92vh] overflow-hidden p-0 shadow-2xl rounded-2xl top-[50%]">
                 <div className="border-b border-[#262636] p-5 bg-[#171724]">
                   <DialogHeader>
                     <DialogTitle className="text-yellow-300 flex items-center gap-2 text-lg font-bold">
@@ -1630,7 +1630,7 @@ function formatReceiptNumber(salesId?: string) {
                   <div className="p-5">
                     <div className="overflow-hidden rounded-xl border border-[#282838] bg-[#12121a]">
                       <div className="max-h-[58vh] overflow-y-auto overflow-x-hidden">
-                        <Table className="w-full text-sm table-fixed">
+                        <Table className="w-full min-w-[760px] text-sm table-fixed">
                           <TableHeader className="sticky top-0 z-10 bg-[#1a1a28]">
                             <TableRow className="border-b border-[#282838] hover:bg-transparent">
                               <TableHead className="w-16 py-3 text-center text-xs font-semibold uppercase tracking-wide text-yellow-300">Photo</TableHead>
@@ -2236,7 +2236,7 @@ function formatReceiptNumber(salesId?: string) {
                     <div className="p-5 pt-4">
                       <div className="border border-[#282838] rounded-xl overflow-hidden bg-[#12121a]">
                         <div className="max-h-[52vh] overflow-y-auto overflow-x-hidden">
-                        <Table className="w-full table-fixed text-sm">
+                        <Table className="w-full min-w-[640px] table-fixed text-sm">
                           <TableHeader className="sticky top-0 z-10 bg-[#1a1a28]">
                             <TableRow className="border-b border-[#282838]">
                               <TableHead className="w-[24%] px-3 text-center text-yellow-300 font-semibold text-xs">Name</TableHead>

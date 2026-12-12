@@ -2023,7 +2023,7 @@ export function ReturnManagement() {
               <RotateCcw className="w-5 h-5 text-yellow-400" />
               Replacement Management
             </CardTitle>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 text-xs text-zinc-300">
                 <span className="bg-[#181824] px-2.5 py-1 rounded-full border border-[#282836] text-zinc-300">
                   Total: <strong className="text-yellow-400">{visibleReturns.length}</strong> replacements
