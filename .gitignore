@@ -55,9 +55,72 @@ yarn-error.log*
 !frontend/src/lib/
 !frontend/src/lib/**
 
-# Papers & Reference Documents
+# Papers, Documents, Manuals & Reference Folders (never push)
 papers/
+docs/
+diagrams/
+diagrams_output/
+dfd_xml/
+evidence_screenshots/
+screenshots/
+scratch/
+_figma_zip_ref/
+frontend/src/imports/
+annotated_screenshots_gallery.html
+
+# Document, Paper & Spreadsheet Formats
 *.pdf
+*.doc
+*.docx
+*.odt
+*.rtf
+*.tex
+*.bib
+*.xls
+*.xlsx
+*.xlsm
+*.ods
+*.ppt
+*.pptx
+*.odp
+*.csv
+*.md
+!README.md
+!frontend/README.md
+
+# Diagrams & Wireframe Source Files
+*.drawio
+*.dio
+*.vsdx
+*.vssx
+*.mmd
+*.mermaid
+*.puml
+*.plantuml
+*.excalidraw
+*.xml
+*.fig
+*.sketch
+
+# Images & Screenshots (ignore all except required app logos & favicons)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.tif
+*.webp
+*.svg
+*.ico
+*.psd
+*.ai
+!frontend/public/*.svg
+!frontend/public/*.png
+!frontend/public/*.ico
+!frontend/src/assets/Meryl_Logo_BW.svg
+!frontend/src/assets/Meryl_Logo_Red.svg
+!app_modules/analytics/assets/meryl_logo_email.png
 
 # Testing & Whitebox scripts/data (do not push)
 whitebox_tests/
